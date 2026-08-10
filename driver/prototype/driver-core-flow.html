@@ -1,0 +1,1350 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>货拉拉 · 司机端核心链路</title>
+  <style>
+    :root {
+      --bg: #F9FAFB;
+      --surface: #FFFFFF;
+      --fg: #1F2937;
+      --muted: #4B5563;
+      --border: #E5E7EB;
+      --accent: #3B82F6;
+      --accent-deep: #2563EB;
+      --accent-soft: #EFF6FF;
+      --meta: #9CA3AF;
+      --input-bg: #F3F4F6;
+      --online: #22C55E;
+      --rest: #6B7280;
+      --grab: #DC2626;
+      --origin: #10B981;
+      --dest: #F59E0B;
+      --chrome: #111111;
+      --border-soft: #EEF0F2;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+      --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+      --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+      --radius-sm: 4px;
+      --radius: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 9999px;
+      --safe-b: env(safe-area-inset-bottom, 16px);
+      --phone-w: 390px;
+      --phone-h: 844px;
+      --nav-h: 56px;
+      --status-h: 44px;
+      --motion-fast: 120ms;
+      --motion-base: 220ms;
+      --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+      --motion: 220ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; min-height: 100vh;
+      font-family: var(--font); font-size: 14px; line-height: 1.45;
+      color: var(--fg);
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, color-mix(in oklab, var(--accent) 12%, transparent), transparent),
+        var(--bg);
+      display: grid; place-items: center; padding: 24px 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+    button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+    button:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 30%, transparent); }
+    input { font: inherit; color: inherit; }
+    img, svg { display: block; max-width: 100%; }
+    .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    /* stage */
+    .stage {
+      width: min(100%, 980px);
+      display: grid; grid-template-columns: 1fr var(--phone-w); gap: 40px; align-items: center;
+    }
+    @media (max-width: 860px) {
+      .stage { grid-template-columns: 1fr; justify-items: center; gap: 20px; }
+      .brief { text-align: center; max-width: 36ch; }
+    }
+    .brief h1 {
+      font-size: clamp(28px, 4vw, 40px); font-weight: 500; line-height: 1.15;
+      letter-spacing: -0.02em; margin: 0 0 12px;
+    }
+    .brief p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; max-width: 42ch; }
+    .brief .flow { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: var(--radius-pill);
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 12px; color: var(--muted);
+    }
+    .chip.is-active {
+      background: var(--accent-soft);
+      border-color: color-mix(in oklab, var(--accent) 35%, var(--border));
+      color: var(--accent-deep); font-weight: 500;
+    }
+    .chip .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+    .phone {
+      width: var(--phone-w); height: var(--phone-h);
+      max-height: min(var(--phone-h), calc(100vh - 48px));
+      background: var(--chrome); border-radius: 36px; padding: 10px;
+      box-shadow: var(--shadow-lg), 0 0 0 1px rgba(0,0,0,0.25);
+      position: relative;
+    }
+    .phone-screen {
+      width: 100%; height: 100%; background: var(--bg);
+      border-radius: 28px; overflow: hidden; position: relative;
+      display: flex; flex-direction: column;
+    }
+    .notch {
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      width: 118px; height: 28px; background: var(--chrome);
+      border-radius: 18px; z-index: 40; pointer-events: none;
+    }
+
+    /* shared chrome */
+    .status-bar {
+      height: var(--status-h); padding: 12px 20px 0;
+      display: flex; align-items: flex-end; justify-content: space-between;
+      font-size: 12px; font-weight: 500; flex-shrink: 0;
+      background: var(--surface); position: relative; z-index: 5;
+    }
+    .status-bar .icons { display: flex; gap: 4px; align-items: center; opacity: 0.85; }
+    .nav-bar {
+      height: 44px; padding: 0 8px; display: flex; align-items: center;
+      justify-content: space-between; background: var(--surface);
+      border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .nav-bar .title { font-size: 17px; font-weight: 500; position: absolute; left: 50%; transform: translateX(-50%); }
+    .nav-btn {
+      min-width: 44px; min-height: 44px; display: grid; place-items: center;
+      color: var(--fg); border-radius: var(--radius);
+    }
+    .nav-btn:active { background: var(--input-bg); }
+    .screen { display: none; flex: 1; flex-direction: column; min-height: 0; background: var(--bg); }
+    .screen.is-active { display: flex; animation: screenIn var(--motion-base) var(--ease-standard); }
+    @keyframes screenIn {
+      from { opacity: 0.5; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+
+    /* tabbar */
+    .tabbar {
+      height: calc(var(--nav-h) + var(--safe-b)); padding-bottom: var(--safe-b);
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); flex-shrink: 0;
+    }
+    .tab {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; color: var(--meta); font-size: 10px; min-height: 44px;
+    }
+    .tab svg { width: 22px; height: 22px; }
+    .tab.is-on { color: var(--accent); font-weight: 500; }
+
+    /* shared components */
+    .card { background: var(--surface); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); padding: 16px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 48px; padding: 0 20px; border-radius: var(--radius-pill);
+      font-size: 16px; font-weight: 500;
+      transition: transform var(--motion-fast) var(--ease-standard), background var(--motion);
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(180deg, var(--accent), var(--accent-deep));
+      color: var(--surface); width: 100%;
+      box-shadow: 0 0 0 1px var(--accent-deep);
+    }
+    .btn-primary:disabled { opacity: 0.45; pointer-events: none; }
+    .btn-grab {
+      background: var(--grab); color: var(--surface); width: 100%;
+      box-shadow: 0 0 0 1px color-mix(in oklab, var(--grab) 70%, black);
+      font-weight: 500; animation: grabPulse 2s ease infinite;
+    }
+    @keyframes grabPulse {
+      0%, 100% { box-shadow: 0 0 0 1px color-mix(in oklab, var(--grab) 70%, black); }
+      50% { box-shadow: 0 0 0 4px color-mix(in oklab, var(--grab) 25%, transparent); }
+    }
+    .btn-outline {
+      width: 100%; border: 1px solid var(--border); background: var(--surface);
+      color: var(--fg); border-radius: var(--radius-md); min-height: 44px;
+      font-size: 14px; font-weight: 500;
+    }
+    .btn-ghost { color: var(--muted); font-size: 14px; min-height: 40px; }
+    .btn-outline:hover, .btn-ghost:hover { background: var(--accent-soft); }
+    .btn-primary:hover { background: linear-gradient(180deg, color-mix(in oklab, var(--accent) 85%, var(--surface)), color-mix(in oklab, var(--accent-deep) 85%, var(--surface))); }
+
+    /* login */
+    .brand-mark {
+      width: 64px; height: 64px; border-radius: 18px;
+      background: linear-gradient(145deg, var(--online), color-mix(in oklab, var(--accent) 60%, var(--online)));
+      display: grid; place-items: center; color: var(--surface);
+      margin: 28px 0 20px; box-shadow: var(--shadow-md);
+    }
+    .brand-mark svg { width: 32px; height: 32px; }
+    .login-title { font-size: 24px; font-weight: 500; margin: 0 0 4px; }
+    .login-sub { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+    .login-role {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 12px; border-radius: var(--radius-pill);
+      background: color-mix(in oklab, var(--online) 12%, var(--surface));
+      color: var(--online); font-size: 12px; font-weight: 500; margin-bottom: 28px;
+    }
+    .field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+    .field label { font-size: 13px; color: var(--muted); }
+    .field-row {
+      display: flex; align-items: center; gap: 8px; background: var(--input-bg);
+      border-radius: var(--radius-md); padding: 0 14px; min-height: 48px;
+      border: 1px solid transparent;
+    }
+    .field-row:focus-within { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 20%, transparent); }
+    .field-row input { flex: 1; border: 0; outline: 0; background: transparent; font-size: 16px; min-width: 0; }
+    .field-row input::placeholder { color: var(--meta); }
+    .code-btn { flex-shrink: 0; color: var(--accent); font-size: 13px; font-weight: 500; white-space: nowrap; min-height: 36px; }
+    .code-btn:disabled { color: var(--meta); }
+    .agree { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 24px; font-size: 12px; color: var(--meta); line-height: 1.5; }
+    .agree input { margin-top: 2px; accent-color: var(--accent); }
+    .agree a { color: var(--accent); }
+    .login-tip { text-align: center; margin-top: 20px; font-size: 12px; color: var(--meta); }
+
+    /* dashboard */
+    .dash-head {
+      background: linear-gradient(180deg, var(--accent), var(--accent-deep));
+      padding: 20px 20px 28px; color: var(--surface);
+    }
+    .dash-status-row {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;
+    }
+    .dash-greeting { font-size: 13px; opacity: 0.85; }
+    .dash-name { font-size: 20px; font-weight: 500; margin-top: 2px; }
+    .toggle-sw {
+      width: 62px; height: 32px; border-radius: 16px;
+      background: var(--rest); position: relative; transition: background var(--motion);
+      flex-shrink: 0;
+    }
+    .toggle-sw.is-on { background: var(--online); }
+    .toggle-sw::after {
+      content: ""; position: absolute; top: 3px; left: 3px;
+      width: 26px; height: 26px; border-radius: 50%; background: var(--surface);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2); transition: transform var(--motion);
+    }
+    .toggle-sw.is-on::after { transform: translateX(30px); }
+    .toggle-label { font-size: 13px; font-weight: 500; }
+    .stats-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    }
+    .stat-item { text-align: center; }
+    .stat-item .val { font-size: 26px; font-weight: 500; font-family: var(--font-mono); line-height: 1.15; }
+    .stat-item .lbl { font-size: 11px; opacity: 0.75; margin-top: 2px; }
+    .dash-sheet {
+      margin-top: -12px; position: relative; z-index: 2;
+      background: var(--bg); border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      padding: 16px;
+    }
+    .order-card { margin-bottom: 12px; }
+    .oc-head {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
+    }
+    .oc-status {
+      font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: var(--radius-sm);
+    }
+    .oc-status.is-active { background: var(--online); color: var(--surface); }
+    .oc-status.is-wait { background: var(--accent-soft); color: var(--accent-deep); }
+    .oc-route { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 10px; }
+    .oc-dots { display: flex; flex-direction: column; align-items: center; gap: 3px; padding-top: 4px; flex-shrink: 0; }
+    .oc-dots i { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .oc-dots i.s { background: var(--origin); }
+    .oc-dots i.e { background: var(--dest); }
+    .oc-dots .line { width: 1px; flex: 1; min-height: 18px; background: var(--border); }
+    .oc-text { font-size: 13px; line-height: 1.5; min-width: 0; }
+    .oc-text .addr { font-weight: 500; display: block; }
+    .oc-text .sub { color: var(--meta); font-size: 11px; }
+    .oc-footer {
+      display: flex; gap: 8px; border-top: 1px solid var(--border); padding-top: 10px;
+    }
+    .oc-footer .btn-outline { flex: 1; font-size: 13px; min-height: 40px; }
+
+    /* order pool */
+    .pool-filter {
+      display: flex; gap: 8px; padding: 12px 16px; background: var(--surface);
+      border-bottom: 1px solid var(--border); overflow-x: auto; flex-shrink: 0;
+      -webkit-overflow-scrolling: touch;
+    }
+    .pool-filter::-webkit-scrollbar { display: none; }
+    .flt-chip {
+      flex-shrink: 0; padding: 6px 14px; border-radius: var(--radius-pill);
+      border: 1px solid var(--border); background: var(--surface);
+      font-size: 13px; white-space: nowrap; color: var(--muted);
+      transition: all var(--motion);
+    }
+    .flt-chip.is-on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-deep); font-weight: 500; }
+    .pool-list { padding: 8px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .pool-item {
+      background: var(--surface); border-radius: var(--radius-md);
+      padding: 16px; box-shadow: var(--shadow-sm);
+      border-left: 3px solid transparent;
+      transition: border-color var(--motion), background var(--motion-fast) var(--ease-standard);
+    }
+    .pool-item:active { background: var(--accent-soft); }
+    .pi-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+    .pi-id { font-size: 11px; color: var(--meta); }
+    .pi-tags { display: flex; gap: 4px; }
+    .pi-tag {
+      font-size: 10px; padding: 2px 6px; border-radius: var(--radius-sm);
+      font-weight: 500;
+    }
+    .pi-tag.grab { background: color-mix(in oklab, var(--grab) 12%, var(--surface)); color: var(--grab); }
+    .pi-tag.move { background: color-mix(in oklab, var(--dest) 12%, var(--surface)); color: color-mix(in oklab, var(--dest) 60%, var(--fg)); }
+    .pi-route { font-size: 14px; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; line-height: 1.4; }
+    .pi-route .arr { color: var(--meta); flex-shrink: 0; font-size: 12px; }
+    .pi-route span { font-weight: 500; }
+    .pi-dist { font-size: 12px; color: var(--meta); margin-bottom: 10px; }
+    .pi-bottom { display: flex; align-items: center; justify-content: space-between; }
+    .pi-price { font-size: 18px; font-weight: 500; color: var(--grab); font-family: var(--font-mono); }
+    .pi-price small { font-size: 11px; color: var(--meta); font-family: var(--font); font-weight: 400; }
+    .pool-item.is-new { border-left-color: var(--grab); animation: newFade 600ms var(--ease-standard); }
+    @keyframes newFade {
+      from { background: color-mix(in oklab, var(--grab) 6%, var(--surface)); }
+      to { background: var(--surface); }
+    }
+
+    /* grab confirm sheet */
+    .overlay {
+      position: absolute; inset: 0; z-index: 30;
+      background: rgba(17,17,17,0.4); display: none; align-items: flex-end;
+    }
+    .overlay.is-open { display: flex; animation: fadeScrim var(--motion-fast) var(--ease-standard); }
+    @keyframes fadeScrim {
+      from { background: rgba(17,17,17,0); }
+      to { background: rgba(17,17,17,0.4); }
+    }
+    .sheet-panel {
+      width: 100%; max-height: 70%; background: var(--surface);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      padding: 8px 16px calc(16px + var(--safe-b));
+      display: flex; flex-direction: column;
+      animation: slideUp var(--motion-base) var(--ease-standard);
+    }
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .handle { width: 40px; height: 4px; border-radius: 2px; background: var(--border); margin: 4px auto 12px; }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .sheet-head h3 { margin: 0; font-size: 17px; font-weight: 500; }
+    .grab-detail { flex: 1; overflow-y: auto; min-height: 0; }
+    .gd-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .gd-row .k { color: var(--muted); }
+    .gd-row .v { font-weight: 500; text-align: right; }
+    .gd-price { text-align: center; margin: 16px 0; }
+    .gd-price .amt { font-size: 36px; font-family: var(--font-mono); color: var(--grab); font-weight: 500; }
+    .gd-price .hint { font-size: 12px; color: var(--meta); margin-top: 4px; }
+    .gd-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .gd-actions .btn { flex: 1; }
+
+    /* executing */
+    .exec-map {
+      height: 220px; position: relative; flex-shrink: 0; overflow: hidden;
+      background:
+        radial-gradient(ellipse 60% 40% at 30% 40%, color-mix(in oklab, var(--accent) 8%, #E8F0FE), transparent),
+        linear-gradient(180deg, #EBF3FE 0%, var(--bg) 100%);
+    }
+    .exec-map .map-roads {
+      position: absolute; inset: 0; pointer-events: none;
+      /* major roads */
+      background-image:
+        linear-gradient(color-mix(in oklab, var(--border) 80%, transparent) 1.5px, transparent 1.5px),
+        linear-gradient(90deg, color-mix(in oklab, var(--border) 80%, transparent) 1.5px, transparent 1.5px),
+        /* minor streets */
+        linear-gradient(color-mix(in oklab, var(--border) 40%, transparent) 0.5px, transparent 0.5px),
+        linear-gradient(90deg, color-mix(in oklab, var(--border) 40%, transparent) 0.5px, transparent 0.5px);
+      background-size: 48px 48px, 48px 48px, 16px 16px, 16px 16px;
+      opacity: 0.55;
+    }
+    .exec-map .map-buildings {
+      position: absolute; pointer-events: none;
+    }
+    .exec-map .map-buildings rect { fill: color-mix(in oklab, var(--border) 60%, var(--bg)); }
+    .route-path {
+      fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round;
+      stroke-dasharray: 8 4; opacity: 0.7;
+      animation: routeDash 0.8s linear infinite;
+    }
+    @keyframes routeDash { to { stroke-dashoffset: -24; } }
+    .route-line {
+      fill: none; stroke: color-mix(in oklab, var(--accent) 30%, transparent);
+      stroke-width: 8; stroke-linecap: round;
+    }
+    .pin-group { transition: transform var(--motion-base) var(--ease-standard); }
+    .pin-origin circle, .pin-dest circle { stroke: var(--surface); stroke-width: 2.5; }
+    .pin-origin circle { fill: var(--origin); }
+    .pin-dest circle { fill: var(--dest); }
+    .pin-label {
+      font-size: 10px; font-weight: 500; fill: var(--surface);
+      text-anchor: middle; dominant-baseline: central;
+      pointer-events: none;
+    }
+    .driver-marker {
+      transition: transform var(--motion-base) var(--ease-standard);
+    }
+    .driver-marker .dm-outer {
+      fill: var(--accent); opacity: 0.2;
+      animation: dmPulse 1.8s ease infinite;
+    }
+    @keyframes dmPulse {
+      0%, 100% { r: 12; opacity: 0.15; }
+      50% { r: 20; opacity: 0; }
+    }
+    .driver-marker .dm-inner {
+      fill: var(--accent); stroke: var(--surface); stroke-width: 2.5;
+    }
+    .exec-map .map-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .exec-status { margin: -20px 16px 12px; position: relative; z-index: 2; }
+    .exec-title { font-size: 16px; font-weight: 500; margin: 0 0 14px; }
+    .steps {
+      display: flex; justify-content: space-between; position: relative; margin-bottom: 6px;
+    }
+    .steps::before {
+      content: ""; position: absolute; left: 12%; right: 12%; top: 8px;
+      height: 2px; background: var(--border);
+    }
+    .step { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; position: relative; font-size: 11px; }
+    .step .n { width: 18px; height: 18px; border-radius: 50%; background: var(--border); border: 2px solid var(--surface); z-index: 1; }
+    .step .l { color: var(--meta); text-align: center; }
+    .step.is-done .n, .step.is-now .n { background: var(--accent); }
+    .step.is-now .n { box-shadow: 0 0 0 4px var(--accent-soft); }
+    .step.is-now .l { color: var(--fg); font-weight: 500; }
+    .step.is-done .l { color: var(--fg); font-weight: 500; }
+    .checkpoint {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 0; border-bottom: 1px solid var(--border-soft); gap: 12px;
+    }
+    .checkpoint:last-child { border-bottom: 0; }
+    .checkpoint .cp-label { font-size: 14px; min-width: 0; }
+    .checkpoint .cp-label small { display: block; font-size: 11px; color: var(--meta); margin-top: 3px; line-height: 1.4; }
+    .check-btn {
+      padding: 8px 16px; border-radius: var(--radius-pill);
+      background: var(--accent); color: var(--surface);
+      font-size: 13px; font-weight: 500; flex-shrink: 0;
+      transition: transform var(--motion-fast) var(--ease-standard);
+    }
+    .check-btn:active { transform: scale(0.95); }
+    .check-btn.is-done { background: var(--online); }
+
+    /* profile */
+    .profile-head {
+      background: linear-gradient(180deg, var(--accent), var(--accent-deep));
+      padding: 28px 20px 32px; color: var(--surface);
+      display: flex; align-items: center; gap: 16px;
+    }
+    .profile-avatar {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: rgba(255,255,255,0.2); display: grid; place-items: center;
+      font-size: 24px; font-weight: 500; flex-shrink: 0;
+      border: 2px solid rgba(255,255,255,0.3);
+    }
+    .profile-info { min-width: 0; }
+    .profile-info .p-name { font-size: 20px; font-weight: 500; margin-bottom: 4px; }
+    .profile-info .p-id { font-size: 12px; opacity: 0.75; display: flex; align-items: center; gap: 4px; }
+    .profile-info .p-rate { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+    .income-bar {
+      display: flex; gap: 12px; margin: -12px 16px 0; position: relative; z-index: 2;
+    }
+    .income-card {
+      flex: 1; background: var(--surface); border-radius: var(--radius-md);
+      padding: 14px; box-shadow: var(--shadow-sm); text-align: center;
+    }
+    .income-card .val { font-size: 20px; font-weight: 500; font-family: var(--font-mono); color: var(--fg); }
+    .income-card .lbl { font-size: 11px; color: var(--meta); margin-top: 4px; }
+    .menu-group { margin: 12px 16px; }
+    .menu-group-title { font-size: 12px; color: var(--meta); font-weight: 500; margin: 16px 0 6px; letter-spacing: 0.02em; }
+    .menu-item {
+      display: flex; align-items: center; gap: 12px; padding: 14px 0;
+      width: 100%; text-align: left; border-bottom: 1px solid var(--border);
+      font-size: 15px; transition: background var(--motion-fast) var(--ease-standard);
+    }
+    .menu-item:last-child { border-bottom: 0; }
+    .menu-item:active { background: var(--input-bg); margin: 0 -12px; padding: 14px 12px; border-radius: var(--radius); }
+    .menu-item .mi-icon {
+      width: 32px; height: 32px; border-radius: var(--radius);
+      display: grid; place-items: center; flex-shrink: 0; color: var(--muted);
+    }
+    .menu-item .mi-badge { margin-left: auto; font-size: 11px; color: var(--meta); }
+    .menu-item .mi-arrow { margin-left: 4px; color: var(--meta); }
+
+    /* income detail */
+    .income-summary {
+      display: flex; background: var(--surface); margin: 12px 16px;
+      border-radius: var(--radius-md); box-shadow: var(--shadow-sm); overflow: hidden;
+    }
+    .income-summary .is-col {
+      flex: 1; text-align: center; padding: 16px 8px;
+    }
+    .income-summary .is-col + .is-col { border-left: 1px solid var(--border); }
+    .income-summary .is-val { font-size: 18px; font-weight: 500; font-family: var(--font-mono); }
+    .income-summary .is-val.in { color: var(--online); }
+    .income-summary .is-val.out { color: var(--grab); }
+    .income-summary .is-lbl { font-size: 11px; color: var(--meta); margin-top: 2px; }
+    .income-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; background: var(--surface); margin: 0 16px 1px;
+    }
+    .income-item:first-of-type { border-radius: var(--radius-md) var(--radius-md) 0 0; margin-top: 12px; }
+    .income-item:last-of-type { border-radius: 0 0 var(--radius-md) var(--radius-md); margin-bottom: 12px; }
+    .income-item .ii-left { min-width: 0; }
+    .income-item .ii-title { font-size: 14px; font-weight: 500; }
+    .income-item .ii-sub { font-size: 12px; color: var(--meta); margin-top: 2px; }
+    .income-item .ii-amt { font-size: 15px; font-weight: 500; font-family: var(--font-mono); flex-shrink: 0; }
+    .income-item .ii-amt.plus { color: var(--online); }
+    .income-item .ii-amt.minus { color: var(--fg); }
+
+    /* skeleton loading */
+    @keyframes shimmer {
+      0% { background-position: -400px 0; }
+      100% { background-position: 400px 0; }
+    }
+    .skel {
+      background: linear-gradient(90deg, var(--input-bg) 25%, color-mix(in oklab, var(--border) 50%, var(--input-bg)) 50%, var(--input-bg) 75%);
+      background-size: 800px 100%;
+      animation: shimmer 1.6s ease infinite;
+      border-radius: var(--radius-sm);
+    }
+    .skel-card {
+      background: var(--surface); border-radius: var(--radius-md);
+      padding: 14px; box-shadow: var(--shadow-sm); margin-bottom: 8px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .skel-line { height: 13px; }
+    .skel-line.short { width: 60%; }
+    .skel-line.mid { width: 80%; }
+    .skel-block { height: 44px; border-radius: var(--radius); }
+
+    /* toast */
+    .toast {
+      position: absolute; left: 50%; bottom: 100px;
+      transform: translateX(-50%) translateY(8px);
+      background: rgba(31,41,55,0.92); color: var(--surface);
+      padding: 10px 16px; border-radius: var(--radius);
+      font-size: 13px; opacity: 0; pointer-events: none;
+      transition: opacity var(--motion-base) var(--ease-standard), transform var(--motion-base) var(--ease-standard);
+      z-index: 50; white-space: nowrap;
+    }
+    .toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* messages */
+    .msg-list { padding: 0; }
+    .msg-item {
+      display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px;
+      background: var(--surface); width: 100%; text-align: left;
+      border-bottom: 1px solid var(--border-soft);
+      transition: background var(--motion-fast) var(--ease-standard);
+    }
+    .msg-item:active { background: var(--input-bg); }
+    .msg-item:first-child { border-top: 1px solid var(--border-soft); }
+    .msg-avatar {
+      width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+      display: grid; place-items: center; font-size: 14px; font-weight: 500;
+    }
+    .msg-avatar.sys { background: var(--accent-soft); color: var(--accent-deep); }
+    .msg-avatar.order { background: color-mix(in oklab, var(--online) 15%, var(--surface)); color: var(--online); }
+    .msg-avatar.promo { background: color-mix(in oklab, var(--dest) 15%, var(--surface)); color: color-mix(in oklab, var(--dest) 60%, var(--fg)); }
+    .msg-content { flex: 1; min-width: 0; }
+    .msg-content .msg-title { font-size: 15px; font-weight: 500; margin-bottom: 2px; display: flex; align-items: center; gap: 6px; }
+    .msg-content .msg-preview { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .msg-meta { text-align: right; flex-shrink: 0; }
+    .msg-meta .msg-time { font-size: 11px; color: var(--meta); margin-bottom: 4px; }
+    .msg-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 18px; height: 18px; border-radius: 9px;
+      background: var(--grab); color: var(--surface); font-size: 10px; font-weight: 500; padding: 0 5px;
+    }
+    .msg-item.is-unread { background: color-mix(in oklab, var(--accent-soft) 30%, var(--surface)); }
+
+    /* reserved orders */
+    .reserved-list { padding: 8px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .reserved-item {
+      background: var(--surface); border-radius: var(--radius-md);
+      padding: 14px; box-shadow: var(--shadow-sm);
+      border-left: 3px solid var(--accent);
+    }
+    .reserved-item .ri-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; color: var(--accent-deep); font-weight: 500;
+      background: var(--accent-soft); padding: 2px 8px; border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+    }
+
+    /* not-found placeholder */
+    .empty-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; padding: 48px 24px; text-align: center; min-height: 200px;
+    }
+    .empty-wrap .empty-icon {
+      width: 72px; height: 72px; border-radius: 50%; background: var(--input-bg);
+      display: grid; place-items: center; color: var(--meta); margin-bottom: 12px;
+    }
+    .empty-wrap .empty-title { font-size: 15px; font-weight: 500; margin: 0 0 4px; }
+    .empty-wrap .empty-desc { font-size: 13px; color: var(--meta); margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="stage" data-od-id="stage">
+    <aside class="brief" data-od-id="brief">
+      <h1>司机端核心链路</h1>
+      <p>按 PRD §2.2/§5：登录认证 → 工作台(在线接单) → 货源大厅抢单 → 订单执行打卡 → 收入明细。点击右侧手机内控件即可走通。</p>
+      <div class="flow" id="flow-chips" aria-label="当前步骤">
+        <span class="chip is-active" data-step="login"><span class="dot"></span>登录</span>
+        <span class="chip" data-step="dashboard"><span class="dot"></span>工作台</span>
+        <span class="chip" data-step="pool"><span class="dot"></span>抢单</span>
+        <span class="chip" data-step="exec"><span class="dot"></span>执行</span>
+        <span class="chip" data-step="profile"><span class="dot"></span>我的</span>
+      </div>
+    </aside>
+
+    <div class="phone" data-od-id="phone-frame">
+      <div class="notch" aria-hidden="true"></div>
+      <div class="phone-screen">
+        <div class="status-bar">
+          <span class="num">9:41</span>
+          <span class="icons" aria-hidden="true">
+            <svg width="16" height="12" viewBox="0 0 16 12"><rect x="0" y="3" width="3" height="9" rx="0.5" fill="currentColor"/><rect x="4.5" y="1.5" width="3" height="10.5" rx="0.5" fill="currentColor"/><rect x="9" y="0" width="3" height="12" rx="0.5" fill="currentColor" opacity=".35"/><rect x="13.5" y="2" width="2.5" height="8" rx="0.5" fill="currentColor" opacity=".2"/></svg>
+          </span>
+        </div>
+
+        <!-- LOGIN -->
+        <section class="screen is-active" id="screen-login" data-od-id="screen-driver-login">
+          <div class="scroll" style="padding:24px 24px 32px;">
+            <div class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/><path d="M16 4l2 2-4 4"/></svg>
+            </div>
+            <h2 class="login-title">欢迎加入货拉拉</h2>
+            <p class="login-sub">司机端 · 手机号登录接单</p>
+            <div class="login-role"><span style="width:6px;height:6px;border-radius:50%;background:var(--online);display:inline-block;"></span> 司机认证版</div>
+            <div class="field">
+              <label for="phone">手机号</label>
+              <div class="field-row" id="phone-row">
+                <span style="color:var(--muted);font-size:15px;">+86</span>
+                <input id="phone" type="tel" inputmode="numeric" maxlength="11" placeholder="请输入手机号" value="13900139000" autocomplete="tel" />
+              </div>
+              <p class="field-msg" id="phone-msg" role="alert" style="font-size:12px;color:var(--grab);margin-top:-4px;min-height:0;overflow:hidden;max-height:0;opacity:0;transition:all var(--motion-base) var(--ease-standard);"></p>
+            </div>
+            <div class="field">
+              <label for="sms">验证码</label>
+              <div class="field-row" id="sms-row">
+                <input id="sms" type="tel" inputmode="numeric" maxlength="6" placeholder="请输入验证码" />
+                <button type="button" class="code-btn" id="btn-code" data-od-id="btn-send-code">获取验证码</button>
+              </div>
+              <p class="field-msg" id="sms-msg" role="alert" style="font-size:12px;color:var(--grab);margin-top:-4px;min-height:0;overflow:hidden;max-height:0;opacity:0;transition:all var(--motion-base) var(--ease-standard);"></p>
+            </div>
+            <label class="agree">
+              <input type="checkbox" id="agree" checked />
+              <span>我已阅读并同意 <a href="#">《用户协议》</a> 与 <a href="#">《司机服务条款》</a></span>
+            </label>
+            <button type="button" class="btn btn-primary" id="btn-login" data-od-id="btn-driver-login">登录 / 注册</button>
+            <p class="login-tip">未注册司机将跳转至认证流程</p>
+          </div>
+        </section>
+
+        <!-- DASHBOARD (工作台) -->
+        <section class="screen" id="screen-dashboard" data-od-id="screen-driver-dashboard">
+          <div class="dash-head" data-od-id="dash-head">
+            <div class="dash-status-row">
+              <div>
+                <div class="dash-greeting" id="dash-greeting">下午好</div>
+                <div class="dash-name">张师傅</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="toggle-label" id="toggle-label">休息中</span>
+                <button type="button" class="toggle-sw" id="toggle-work" data-od-id="toggle-work" aria-label="切换工作状态" aria-pressed="false"></button>
+              </div>
+            </div>
+            <div class="stats-row">
+              <div class="stat-item"><div class="val num" id="stat-hours">0.0</div><div class="lbl">在线时长(h)</div></div>
+              <div class="stat-item"><div class="val num" id="stat-orders">0</div><div class="lbl">今日接单</div></div>
+              <div class="stat-item"><div class="val num" id="stat-income">¥0</div><div class="lbl">今日收入</div></div>
+            </div>
+          </div>
+          <div class="scroll">
+            <div class="dash-sheet">
+              <div class="card order-card hidden" id="current-order-card" data-od-id="current-order-card">
+                <div class="oc-head">
+                  <strong style="font-size:15px;">当前订单</strong>
+                  <span class="oc-status is-active" id="oc-status">运输中</span>
+                </div>
+                <div class="oc-route">
+                  <div class="oc-dots"><i class="s"></i><span class="line"></span><i class="e"></i></div>
+                  <div class="oc-text">
+                    <span class="addr" id="oc-from">—</span>
+                    <span class="sub">装货点</span>
+                    <span class="addr" style="margin-top:4px;" id="oc-to">—</span>
+                    <span class="sub">卸货点</span>
+                  </div>
+                </div>
+                <div class="oc-footer">
+                  <button type="button" class="btn-outline" id="btn-nav" data-od-id="btn-nav">导航</button>
+                  <button type="button" class="btn-outline" id="btn-contact" data-od-id="btn-contact">联系货主</button>
+                  <button type="button" class="btn-outline" id="btn-goto-exec" data-od-id="btn-goto-exec" style="color:var(--accent);border-color:var(--accent);">执行打卡</button>
+                </div>
+              </div>
+
+              <div class="card reserved-item hidden" id="reserved-card" data-od-id="reserved-card" style="margin-bottom:12px;">
+                <div class="ri-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/></svg> 预约单 · 待执行</div>
+                <div class="oc-route">
+                  <div class="oc-dots"><i class="s"></i><span class="line"></span><i class="e"></i></div>
+                  <div class="oc-text">
+                    <span class="addr" id="rv-from">顺义空港物流园</span>
+                    <span class="sub">装货点 · 明早 8:00</span>
+                    <span class="addr" style="margin-top:4px;" id="rv-to">密云万象汇</span>
+                    <span class="sub">卸货点</span>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;">
+                  <span style="font-size:15px;font-weight:500;font-family:var(--font-mono);color:var(--accent-deep);">¥210</span>
+                  <span style="font-size:12px;color:var(--meta);">厢货 · 35公里</span>
+                </div>
+              </div>
+
+              <div class="card" style="text-align:center;padding:24px;" id="no-order-card">
+                <div style="width:56px;height:56px;border-radius:50%;background:var(--input-bg);display:grid;place-items:center;margin:0 auto 12px;color:var(--meta);">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="10" width="18" height="7" rx="1"/><path d="M7 10V8h10v2M6 17v2M18 17v2"/></svg>
+                </div>
+                <div style="font-size:14px;font-weight:500;margin-bottom:4px;" id="no-order-msg">当前休息中，开启在线接单后可接收订单</div>
+                <div style="font-size:12px;color:var(--meta);">去货源大厅也可主动抢单</div>
+              </div>
+            </div>
+          </div>
+          <nav class="tabbar" data-od-id="tabbar">
+            <button type="button" class="tab is-on" id="tab-dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="10" width="18" height="7" rx="1"/><path d="M7 10V8h10v2"/></svg>工作台</button>
+            <button type="button" class="tab" id="tab-pool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h20l-2 10H4L2 3z"/><circle cx="8" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg>货源大厅</button>
+            <button type="button" class="tab" id="tab-msgs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v12H7l-3 3V5z"/></svg>消息</button>
+            <button type="button" class="tab" id="tab-profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/></svg>我的</button>
+          </nav>
+        </section>
+
+        <!-- ORDER POOL (货源大厅) -->
+        <section class="screen" id="screen-pool" data-od-id="screen-driver-pool">
+          <div class="nav-bar">
+            <span class="title">货源大厅</span>
+            <span style="width:44px"></span>
+          </div>
+          <div class="pool-filter" id="pool-filters" data-od-id="pool-filters">
+            <button type="button" class="flt-chip is-on" data-flt="all">全部</button>
+            <button type="button" class="flt-chip" data-flt="van">面包车</button>
+            <button type="button" class="flt-chip" data-flt="box">厢货</button>
+            <button type="button" class="flt-chip" data-flt="near">距离近</button>
+            <button type="button" class="flt-chip" data-flt="reserved">预约单</button>
+            <button type="button" class="flt-chip" data-flt="high">高价优先</button>
+          </div>
+          <div class="scroll">
+            <div class="pool-list" id="pool-list" data-od-id="pool-list"></div>
+          </div>
+          <nav class="tabbar" data-od-id="tabbar-pool">
+            <button type="button" class="tab" id="tab-dashboard2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="10" width="18" height="7" rx="1"/><path d="M7 10V8h10v2"/></svg>工作台</button>
+            <button type="button" class="tab is-on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h20l-2 10H4L2 3z"/><circle cx="8" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg>货源大厅</button>
+            <button type="button" class="tab" id="tab-msgs2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v12H7l-3 3V5z"/></svg>消息</button>
+            <button type="button" class="tab" id="tab-profile2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/></svg>我的</button>
+          </nav>
+        </section>
+
+        <!-- ORDER EXECUTING -->
+        <section class="screen" id="screen-exec" data-od-id="screen-driver-exec">
+          <div class="nav-bar">
+            <button type="button" class="nav-btn" id="btn-exec-back" aria-label="返回" data-od-id="btn-exec-back">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>
+            </button>
+            <span class="title">订单执行</span>
+            <span style="width:44px"></span>
+          </div>
+          <div class="exec-map" data-od-id="exec-map">
+            <div class="map-roads"></div>
+            <svg class="map-svg" viewBox="0 0 370 220" xmlns="http://www.w3.org/2000/svg">
+              <!-- buildings cluster -->
+              <g class="map-buildings" opacity="0.5">
+                <rect x="20" y="30" width="22" height="18" rx="2"/><rect x="46" y="36" width="16" height="12" rx="1.5"/>
+                <rect x="66" y="26" width="28" height="22" rx="2"/><rect x="98" y="34" width="14" height="14" rx="1.5"/>
+                <rect x="260" y="20" width="26" height="20" rx="2"/><rect x="290" y="28" width="18" height="16" rx="1.5"/>
+                <rect x="312" y="22" width="30" height="24" rx="2"/>
+                <rect x="200" y="140" width="24" height="20" rx="2"/><rect x="228" y="148" width="18" height="14" rx="1.5"/>
+                <rect x="250" y="134" width="20" height="22" rx="2"/>
+              </g>
+              <!-- route glow line -->
+              <path class="route-line" d="M 52 168 Q 140 130 200 82 Q 260 34 328 52"/>
+              <!-- route dashed path -->
+              <path class="route-path" d="M 52 168 Q 140 130 200 82 Q 260 34 328 52"/>
+              <!-- origin pin -->
+              <g class="pin-origin" transform="translate(52,168)">
+                <circle cx="0" cy="0" r="10"/>
+                <text class="pin-label" x="0" y="0">起</text>
+              </g>
+              <!-- destination pin -->
+              <g class="pin-dest" transform="translate(328,52)">
+                <circle cx="0" cy="0" r="10"/>
+                <text class="pin-label" x="0" y="0">终</text>
+              </g>
+              <!-- driver marker (position animates with execStep via JS) -->
+              <g class="driver-marker" id="driver-marker" transform="translate(52,168)">
+                <circle class="dm-outer" cx="0" cy="0" r="12"/>
+                <circle class="dm-inner" cx="0" cy="0" r="7"/>
+              </g>
+            </svg>
+          </div>
+          <div class="scroll">
+            <div class="card exec-status" data-od-id="exec-status">
+              <p class="exec-title" id="exec-title">前往装货地点</p>
+              <div class="steps" id="exec-steps">
+                <div class="step is-now"><span class="n"></span><span class="l">前往装货</span></div>
+                <div class="step"><span class="n"></span><span class="l">到达装货</span></div>
+                <div class="step"><span class="n"></span><span class="l">开始运输</span></div>
+                <div class="step"><span class="n"></span><span class="l">到达卸货</span></div>
+              </div>
+            </div>
+            <div class="card block" style="margin:0 16px 12px;" data-od-id="exec-checkpoints">
+              <div class="checkpoint" id="cp-nav">
+                <span class="cp-label">导航前往<small id="cp-nav-sub">朝阳区建国路88号SOHO大厦</small></span>
+                <button type="button" class="check-btn" id="btn-cp-nav" data-od-id="btn-cp-nav">导航</button>
+              </div>
+              <div class="checkpoint" id="cp-arrive">
+                <span class="cp-label">到达装货地<small>确认已就位，联系货主装货</small></span>
+                <button type="button" class="check-btn" id="btn-cp-arrive" data-od-id="btn-cp-arrive">确认到达</button>
+              </div>
+              <div class="checkpoint" id="cp-start">
+                <span class="cp-label">开始运输<small>货物装车完毕，开始行程</small></span>
+                <button type="button" class="check-btn" id="btn-cp-start" data-od-id="btn-cp-start" style="background:var(--border);color:var(--muted);pointer-events:none;">等待到达</button>
+              </div>
+              <div class="checkpoint" id="cp-finish">
+                <span class="cp-label">到达卸货地<small>确认货物卸下，完成订单</small></span>
+                <button type="button" class="check-btn" id="btn-cp-finish" data-od-id="btn-cp-finish" style="background:var(--border);color:var(--muted);pointer-events:none;">等待开始运输</button>
+              </div>
+            </div>
+            <div class="card block" style="margin:0 16px 12px;" data-od-id="exec-shipper-info">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div style="width:44px;height:44px;border-radius:50%;background:var(--accent-soft);color:var(--accent-deep);display:grid;place-items:center;font-weight:500;">王</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:15px;font-weight:500;">王先生</div>
+                  <div style="font-size:12px;color:var(--meta);">货主 · 139****8888</div>
+                </div>
+                <button type="button" class="btn-outline" style="width:auto;padding:0 14px;font-size:13px;" id="btn-call-shipper">拨打电话</button>
+              </div>
+            </div>
+            <div class="card block" style="margin:0 16px 24px;" data-od-id="exec-order-info">
+              <div style="font-size:13px;color:var(--meta);"><span class="num" id="exec-od-id">HL202607290001</span> · 面包车 · 8.5公里 · <strong class="num" id="exec-price" style="color:var(--accent-deep);">¥73.00</strong></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROFILE (我的) -->
+        <section class="screen" id="screen-profile" data-od-id="screen-driver-profile">
+          <div class="nav-bar">
+            <span class="title">我的</span>
+            <span style="width:44px"></span>
+          </div>
+          <div class="scroll">
+            <div class="profile-head" data-od-id="profile-head">
+              <span class="profile-avatar">张</span>
+              <span class="profile-info">
+                <div class="p-name">张师傅</div>
+                <div class="p-id">ID: DRV10086 <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--online);margin-left:4px;"></span> 已认证</div>
+                <div class="p-rate">&#x2605; 4.9 · 接单 326 单</div>
+              </span>
+            </div>
+            <div class="income-bar">
+              <div class="income-card" id="btn-income" data-od-id="btn-income" style="cursor:pointer;">
+                <div class="val num">¥8,560</div>
+                <div class="lbl">本月收入</div>
+              </div>
+              <div class="income-card">
+                <div class="val num">¥2,340</div>
+                <div class="lbl">可提现余额</div>
+              </div>
+            </div>
+            <div class="menu-group">
+              <div class="menu-group-title">账户管理</div>
+              <div class="card" style="padding:0 16px;">
+                <button type="button" class="menu-item" id="btn-income-detail" data-od-id="menu-income">
+                  <span class="mi-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/></svg></span>
+                  <span>收入明细</span>
+                  <span class="mi-badge">今日 +¥320</span>
+                  <span class="mi-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg></span>
+                </button>
+                <button type="button" class="menu-item">
+                  <span class="mi-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span>
+                  <span>钱包 / 提现</span>
+                  <span class="mi-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg></span>
+                </button>
+              </div>
+              <div class="menu-group-title">工具与服务</div>
+              <div class="card" style="padding:0 16px;">
+                <button type="button" class="menu-item">
+                  <span class="mi-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="10" width="18" height="7" rx="1"/><path d="M7 10V8h10v2"/></svg></span>
+                  <span>车辆管理</span>
+                  <span class="mi-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg></span>
+                </button>
+                <button type="button" class="menu-item">
+                  <span class="mi-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg></span>
+                  <span>设置</span>
+                  <span class="mi-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg></span>
+                </button>
+                <button type="button" class="menu-item">
+                  <span class="mi-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/></svg></span>
+                  <span>学习中心</span>
+                  <span class="mi-badge">1 课未完成</span>
+                  <span class="mi-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg></span>
+                </button>
+              </div>
+            </div>
+            <div style="padding:0 16px 40px;">
+              <button type="button" class="btn-outline" id="btn-logout" data-od-id="btn-driver-logout" style="color:var(--grab);border-color:color-mix(in oklab, var(--grab) 30%, var(--border));">退出登录</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- INCOME DETAIL -->
+        <section class="screen" id="screen-income" data-od-id="screen-driver-income">
+          <div class="nav-bar">
+            <button type="button" class="nav-btn" id="btn-income-back" aria-label="返回" data-od-id="btn-income-back">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>
+            </button>
+            <span class="title">收入明细</span>
+            <span style="width:44px"></span>
+          </div>
+          <div class="scroll">
+            <div class="income-summary">
+              <div class="is-col"><div class="is-val in num">¥8,560</div><div class="is-lbl">本月收入</div></div>
+              <div class="is-col"><div class="is-val num">¥320</div><div class="is-lbl">今日收入</div></div>
+              <div class="is-col"><div class="is-val out num">¥0</div><div class="is-lbl">今日支出</div></div>
+            </div>
+            <div class="income-item"><div class="ii-left"><div class="ii-title">订单 HL202607290001</div><div class="ii-sub">07-29 14:30 · 面包车 · 8.5公里</div></div><div class="ii-amt plus num">+¥73.00</div></div>
+            <div class="income-item"><div class="ii-left"><div class="ii-title">订单 HL202607280015</div><div class="ii-sub">07-28 16:00 · 中型面包车 · 3.2公里</div></div><div class="ii-amt plus num">+¥62.50</div></div>
+            <div class="income-item"><div class="ii-left"><div class="ii-title">高峰补贴</div><div class="ii-sub">07-28 早高峰接单奖励</div></div><div class="ii-amt plus num">+¥18.00</div></div>
+            <div class="income-item"><div class="ii-left"><div class="ii-title">订单 HL202607270003</div><div class="ii-sub">07-27 09:15 · 轿车 · 5.0公里</div></div><div class="ii-amt plus num">+¥37.50</div></div>
+            <div class="income-item"><div class="ii-left"><div class="ii-title">提现至银行卡</div><div class="ii-sub">07-26 · 工商银行尾号 6222</div></div><div class="ii-amt minus num">-¥2,000</div></div>
+            <div style="height:24px;"></div>
+          </div>
+        </section>
+
+        <!-- MESSAGES (消息) -->
+        <section class="screen" id="screen-messages" data-od-id="screen-driver-messages">
+          <div class="nav-bar">
+            <span class="title">消息</span>
+            <span style="width:44px"></span>
+          </div>
+          <div class="scroll">
+            <div class="msg-list" data-od-id="msg-list">
+              <button type="button" class="msg-item is-unread">
+                <span class="msg-avatar sys"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg></span>
+                <span class="msg-content"><span class="msg-title">系统通知<span style="font-size:10px;background:var(--grab);color:#fff;padding:1px 5px;border-radius:4px;">新</span></span><span class="msg-preview">7月平台规则更新，部分城市起步价调整，请查看详情</span></span>
+                <span class="msg-meta"><span class="msg-time">09:30</span><span class="msg-badge">1</span></span>
+              </button>
+              <button type="button" class="msg-item is-unread">
+                <span class="msg-avatar order"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="10" width="18" height="7" rx="1"/><path d="M7 10V8h10v2"/></svg></span>
+                <span class="msg-content"><span class="msg-title">订单更新</span><span class="msg-preview">订单 HL202607290001 货主已确认装货，请按时到达</span></span>
+                <span class="msg-meta"><span class="msg-time">08:15</span><span class="msg-badge">2</span></span>
+              </button>
+              <button type="button" class="msg-item">
+                <span class="msg-avatar promo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l2.5 6.5L21 9l-5 4.5L17.5 21 12 17l-5.5 4L5 13.5 0 9l6.5-.5L9 2h3z"/></svg></span>
+                <span class="msg-content"><span class="msg-title">奖励活动</span><span class="msg-preview">本周完成8单额外奖励¥50，快来参与高峰冲单活动</span></span>
+                <span class="msg-meta"><span class="msg-time">07-29</span></span>
+              </button>
+              <button type="button" class="msg-item">
+                <span class="msg-avatar sys"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/></svg></span>
+                <span class="msg-content"><span class="msg-title">安全提醒</span><span class="msg-preview">高温天气注意防暑降温，车内常备饮用水，合理安排休息</span></span>
+                <span class="msg-meta"><span class="msg-time">07-28</span></span>
+              </button>
+              <button type="button" class="msg-item">
+                <span class="msg-avatar order"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="10" width="18" height="7" rx="1"/><path d="M7 10V8h10v2"/></svg></span>
+                <span class="msg-content"><span class="msg-title">收入到账</span><span class="msg-preview">订单 HL202607270003 运费 ¥37.50 已计入余额，可随时提现</span></span>
+                <span class="msg-meta"><span class="msg-time">07-27</span></span>
+              </button>
+              <button type="button" class="msg-item">
+                <span class="msg-avatar sys"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h20l-2 10H4L2 3z"/><circle cx="8" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg></span>
+                <span class="msg-content"><span class="msg-title">平台公告</span><span class="msg-preview">关于规范货物信息填写的通知——请司机配合核对实际货物</span></span>
+                <span class="msg-meta"><span class="msg-time">07-25</span></span>
+              </button>
+            </div>
+            <div style="height:24px;"></div>
+          </div>
+          <nav class="tabbar" data-od-id="tabbar-msgs">
+            <button type="button" class="tab" id="tab-dashboard3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="10" width="18" height="7" rx="1"/><path d="M7 10V8h10v2"/></svg>工作台</button>
+            <button type="button" class="tab" id="tab-pool3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h20l-2 10H4L2 3z"/><circle cx="8" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg>货源大厅</button>
+            <button type="button" class="tab is-on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v12H7l-3 3V5z"/></svg>消息</button>
+            <button type="button" class="tab" id="tab-profile3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/></svg>我的</button>
+          </nav>
+        </section>
+
+        <!-- grab confirm overlay -->
+        <div class="overlay" id="grab-overlay" data-od-id="grab-sheet">
+          <div class="sheet-panel" role="dialog" aria-label="抢单确认">
+            <div class="handle"></div>
+            <div class="sheet-head">
+              <h3>抢单确认</h3>
+              <button type="button" class="nav-btn" id="btn-close-grab" aria-label="关闭">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              </button>
+            </div>
+            <div class="grab-detail" id="grab-detail"></div>
+            <div class="gd-price"><div class="amt num" id="grab-price">¥78</div><div class="hint">30 秒内确认抢单</div></div>
+            <div class="gd-actions">
+              <button type="button" class="btn btn-ghost" id="btn-grab-cancel">放弃</button>
+              <button type="button" class="btn btn-grab" id="btn-grab-confirm" data-od-id="btn-grab-confirm">立即抢单</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toast" id="toast" role="status"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var POOL_ORDERS = [
+        { id: 'HL001', from: '朝阳大悦城B1卸货区', to: '通州万达广场3号门', dist: '12.5', price: 78, veh: 'van', tags: [], age: '1分钟前' },
+        { id: 'HL002', from: '海淀中关村软件园', to: '昌平回龙观东大街', dist: '8.3', price: 56, veh: 'sedan', tags: [], age: '3分钟前' },
+        { id: 'HL003', from: '丰台科技园总部基地', to: '大兴生物医药基地', dist: '18.2', price: 128, veh: 'box', tags: ['move'], age: '5分钟前' },
+        { id: 'HL004', from: '西单大悦城B2', to: '朝阳三里屯太古里', dist: '6.8', price: 42, veh: 'sedan', tags: [], age: '8分钟前' },
+        { id: 'HL005', from: '国贸三期B座', to: '亦庄经济开发区', dist: '15.0', price: 95, veh: 'van', tags: ['grab'], age: '10分钟前' },
+        { id: 'HL006', from: '望京SOHO T2', to: '首都机场T3航站楼', dist: '22.3', price: 156, veh: 'box', tags: [], age: '12分钟前' },
+        { id: 'HL007', from: '顺义空港物流园', to: '密云万象汇', dist: '35.0', price: 210, veh: 'box', tags: [], age: '预约 · 明早 8:00', reserved: true },
+        { id: 'HL008', from: '朝阳大悦城', to: '海淀五道口', dist: '14.2', price: 88, veh: 'van', tags: [], age: '预约 · 后天 14:00', reserved: true },
+      ];
+      var EXEC_STEPS = ['前往装货', '到达装货', '开始运输', '到达卸货'];
+
+      var state = {
+        screen: 'login',
+        online: false,
+        hasOrder: false,
+        execStep: 0,
+        order: null,
+        codeLeft: 0
+      };
+
+      var $ = function (id) { return document.getElementById(id); };
+
+      function toast(msg) {
+        var el = $('toast');
+        el.textContent = msg; el.classList.add('is-show');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(function () { el.classList.remove('is-show'); }, 1800);
+      }
+
+      function setScreen(name) {
+        state.screen = name;
+        ['login', 'dashboard', 'pool', 'exec', 'profile', 'income', 'messages'].forEach(function (s) {
+          $('screen-' + s).classList.toggle('is-active', s === name);
+        });
+        document.querySelectorAll('#flow-chips .chip').forEach(function (c) {
+          c.classList.toggle('is-active', c.getAttribute('data-step') === name);
+        });
+      }
+
+      function updateDashboard() {
+        $('toggle-work').classList.toggle('is-on', state.online);
+        $('toggle-work').setAttribute('aria-pressed', state.online ? 'true' : 'false');
+        $('toggle-label').textContent = state.online ? '在线接单' : '休息中';
+        $('dash-greeting').textContent = state.online ? '工作中，加油！' : '下午好';
+        $('stat-hours').textContent = state.online ? '3.5' : '0.0';
+        $('stat-orders').textContent = state.online ? '3' : '0';
+        $('stat-income').textContent = state.online ? '¥320' : '¥0';
+
+        if (state.hasOrder) {
+          $('current-order-card').classList.remove('hidden');
+          $('no-order-card').classList.add('hidden');
+          $('reserved-card').classList.add('hidden');
+          $('oc-from').textContent = state.order.from;
+          $('oc-to').textContent = state.order.to;
+          var stepLabel = EXEC_STEPS[state.execStep] || '运输中';
+          $('oc-status').textContent = stepLabel;
+        } else {
+          $('current-order-card').classList.add('hidden');
+          $('no-order-card').classList.remove('hidden');
+          $('reserved-card').classList.toggle('hidden', !state.online);
+          $('no-order-msg').textContent = state.online ? '等待系统派单中，也可去货源大厅主动抢单' : '当前休息中，开启在线接单后可接收订单';
+        }
+      }
+
+      function updateExec() {
+        $('exec-title').textContent = (EXEC_STEPS[state.execStep] || '运输中');
+        var steps = $('exec-steps').querySelectorAll('.step');
+        steps.forEach(function (s, i) {
+          s.classList.remove('is-done', 'is-now');
+          if (i < state.execStep) s.classList.add('is-done');
+          if (i === state.execStep) s.classList.add('is-now');
+        });
+
+        var cpArrive = $('btn-cp-arrive');
+        var cpStart = $('btn-cp-start');
+        var cpFinish = $('btn-cp-finish');
+        var cpNavSub = $('cp-nav-sub');
+
+        cpArrive.style.background = ''; cpArrive.style.color = ''; cpArrive.style.pointerEvents = '';
+        cpStart.style.background = 'var(--border)'; cpStart.style.color = 'var(--muted)'; cpStart.style.pointerEvents = 'none';
+        cpFinish.style.background = 'var(--border)'; cpFinish.style.color = 'var(--muted)'; cpFinish.style.pointerEvents = 'none';
+        cpArrive.textContent = '确认到达';
+
+        if (state.execStep >= 0) {
+          cpNavSub.textContent = '朝阳区建国路88号SOHO大厦';
+        }
+        if (state.execStep >= 1) {
+          cpArrive.classList.add('is-done');
+          cpArrive.style.background = 'var(--online)';
+          cpArrive.textContent = '已到达';
+          cpArrive.style.pointerEvents = 'none';
+          cpStart.style.background = 'var(--accent)'; cpStart.style.color = 'var(--surface)'; cpStart.style.pointerEvents = '';
+        }
+        if (state.execStep >= 2) {
+          cpStart.classList.add('is-done');
+          cpStart.style.background = 'var(--online)'; cpStart.textContent = '已开始';
+          cpStart.style.pointerEvents = 'none';
+          cpFinish.style.background = 'var(--accent)'; cpFinish.style.color = 'var(--surface)'; cpFinish.style.pointerEvents = '';
+        }
+        if (state.execStep >= 3) {
+          cpFinish.classList.add('is-done');
+          cpFinish.style.background = 'var(--online)'; cpFinish.textContent = '已完成';
+          cpFinish.style.pointerEvents = 'none';
+        }
+
+        /* animate driver marker along route */
+        var positions = [
+          { x: 52, y: 168 },   /* step 0: at origin — 前往装货 */
+          { x: 52, y: 168 },   /* step 1: arrived at loading */
+          { x: 200, y: 82 },   /* step 2: en route */
+          { x: 328, y: 52 }    /* step 3: arrived at destination */
+        ];
+        var pos = positions[state.execStep] || positions[0];
+        var marker = $('driver-marker');
+        if (marker) marker.setAttribute('transform', 'translate(' + pos.x + ',' + pos.y + ')');
+      }
+
+      function renderPool(filterId, instant) {
+        var list = $('pool-list');
+        if (!instant) {
+          /* show skeleton first */
+          list.innerHTML =
+            '<div class="skel-card"><div class="skel skel-line mid"></div><div class="skel skel-line"></div><div class="skel skel-line short"></div><div class="skel skel-block"></div></div>' +
+            '<div class="skel-card"><div class="skel skel-line mid"></div><div class="skel skel-line"></div><div class="skel skel-line short"></div><div class="skel skel-block"></div></div>' +
+            '<div class="skel-card"><div class="skel skel-line mid"></div><div class="skel skel-line"></div><div class="skel skel-line short"></div><div class="skel skel-block"></div></div>';
+          clearTimeout(renderPool._t);
+          renderPool._t = setTimeout(function () { renderPool(filterId, true); }, 500);
+          return;
+        }
+        var filtered = POOL_ORDERS;
+        if (filterId === 'van') filtered = POOL_ORDERS.filter(function (o) { return o.veh === 'van'; });
+        if (filterId === 'box') filtered = POOL_ORDERS.filter(function (o) { return o.veh === 'box'; });
+        if (filterId === 'high') filtered = POOL_ORDERS.slice().sort(function (a, b) { return b.price - a.price; });
+        if (filterId === 'near') filtered = POOL_ORDERS.slice().sort(function (a, b) { return parseFloat(a.dist) - parseFloat(b.dist); });
+        if (filterId === 'reserved') filtered = POOL_ORDERS.filter(function (o) { return o.reserved; });
+
+        list.innerHTML = filtered.map(function (o) {
+          var tags = o.tags.map(function (t) {
+            return t === 'grab' ? '<span class="pi-tag grab">加急</span>' : '<span class="pi-tag move">搬家</span>';
+          }).join('');
+          if (o.reserved) tags += '<span class="pi-tag" style="background:var(--accent-soft);color:var(--accent-deep);">预约</span>';
+          var ctaText = o.reserved ? '预约抢单 →' : '抢单 →';
+          var ctaColor = o.reserved ? 'color:var(--accent-deep);' : 'color:var(--accent);';
+          return '<button type="button" class="pool-item" data-od-id="pool-item-' + o.id + '" data-oid="' + o.id + '">' +
+            '<div class="pi-top"><span class="pi-id">#' + o.id + ' · ' + o.age + '</span><div class="pi-tags">' + tags + '</div></div>' +
+            '<div class="pi-route"><span>' + o.from + '</span><span class="arr">→</span><span>' + o.to + '</span></div>' +
+            '<div class="pi-dist">' + o.dist + ' 公里 · ' + (o.veh === 'box' ? '厢货' : o.veh === 'van' ? '面包车' : '轿车') + '</div>' +
+            '<div class="pi-bottom"><span class="pi-price num">¥' + o.price + '<small> 预估</small></span>' +
+            '<span style="font-size:13px;font-weight:500;' + ctaColor + '">' + ctaText + '</span></div></button>';
+        }).join('');
+      }
+
+      function openGrab(oid) {
+        var o = POOL_ORDERS.find(function (x) { return x.id === oid; });
+        if (!o) return;
+        var rows = [
+          '<div class="gd-row"><span class="k">订单编号</span><span class="v num">#' + o.id + '</span></div>',
+          '<div class="gd-row"><span class="k">装货地址</span><span class="v">' + o.from + '</span></div>',
+          '<div class="gd-row"><span class="k">卸货地址</span><span class="v">' + o.to + '</span></div>',
+          '<div class="gd-row"><span class="k">预估距离</span><span class="v num">' + o.dist + ' 公里</span></div>',
+          '<div class="gd-row"><span class="k">车型要求</span><span class="v">' + (o.veh === 'box' ? '厢货' : o.veh === 'van' ? '面包车' : '轿车') + '</span></div>'
+        ];
+        if (o.reserved) {
+          rows.push('<div class="gd-row"><span class="k">预约时间</span><span class="v" style="color:var(--accent-deep);font-weight:500;">' + o.age.replace('预约 · ', '') + '</span></div>');
+        }
+        $('grab-detail').innerHTML = rows.join('');
+        $('grab-price').textContent = '¥' + o.price;
+        $('grab-overlay')._oid = oid;
+        $('grab-overlay').classList.add('is-open');
+      }
+      function closeGrab() { $('grab-overlay').classList.remove('is-open'); }
+
+      // login
+      $('btn-code').addEventListener('click', function () {
+        if (state.codeLeft > 0) return;
+        state.codeLeft = 60;
+        $('sms').value = '666888';
+        toast('验证码已发送');
+        var btn = $('btn-code'); btn.disabled = true;
+        var tick = function () {
+          if (state.codeLeft <= 0) { btn.disabled = false; btn.textContent = '获取验证码'; return; }
+          btn.textContent = state.codeLeft + 's 后重发'; state.codeLeft -= 1; setTimeout(tick, 1000);
+        }; tick();
+      });
+
+      $('btn-login').addEventListener('click', function () {
+        var phone = $('phone').value.trim();
+        var sms = $('sms').value.trim();
+        if (!/^1\d{10}$/.test(phone)) { toast('请输入正确的手机号'); return; }
+        if (sms.length < 4) { toast('请输入验证码'); return; }
+        if (!$('agree').checked) { toast('请先同意协议'); return; }
+        toast('登录成功 · 已认证司机');
+        setTimeout(function () { setScreen('dashboard'); updateDashboard(); }, 400);
+      });
+
+      // toggle work
+      $('toggle-work').addEventListener('click', function () {
+        state.online = !state.online;
+        if (state.online && !state.hasOrder) {
+          setTimeout(function () {
+            state.hasOrder = true;
+            state.order = POOL_ORDERS[0];
+            state.execStep = 0;
+            toast('您有一笔新订单：' + POOL_ORDERS[0].from);
+            updateDashboard();
+          }, 1200);
+        }
+        if (!state.online) {
+          state.hasOrder = false;
+          state.order = null;
+          state.execStep = 0;
+        }
+        updateDashboard();
+        toast(state.online ? '已上线，开始接单' : '已休息');
+      });
+
+      // dashboard card buttons
+      $('btn-goto-exec').addEventListener('click', function () {
+        if (!state.hasOrder) { toast('暂无进行中的订单'); return; }
+        updateExec();
+        setScreen('exec');
+      });
+      $('btn-nav').addEventListener('click', function () { toast('已打开导航'); });
+      $('btn-contact').addEventListener('click', function () { toast('已拨打货主电话 139****8888'); });
+
+      // order pool
+      $('pool-filters').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-flt]');
+        if (!btn) return;
+        document.querySelectorAll('#pool-filters .flt-chip').forEach(function (c) { c.classList.remove('is-on'); });
+        btn.classList.add('is-on');
+        renderPool(btn.getAttribute('data-flt'));
+      });
+
+      $('pool-list').addEventListener('click', function (e) {
+        var item = e.target.closest('[data-oid]');
+        if (!item) return;
+        if (!state.online) { toast('请先开启在线接单状态'); return; }
+        openGrab(item.getAttribute('data-oid'));
+      });
+
+      // grab sheet
+      $('btn-grab-cancel').addEventListener('click', closeGrab);
+      $('btn-close-grab').addEventListener('click', closeGrab);
+      $('grab-overlay').addEventListener('click', function (e) { if (e.target === $('grab-overlay')) closeGrab(); });
+      $('btn-grab-confirm').addEventListener('click', function () {
+        var oid = $('grab-overlay')._oid;
+        var o = POOL_ORDERS.find(function (x) { return x.id === oid; });
+        closeGrab();
+        state.hasOrder = true;
+        state.order = o || POOL_ORDERS[0];
+        state.execStep = 0;
+        updateDashboard();
+        setScreen('dashboard');
+        if (o && o.reserved) {
+          toast('预约抢单成功！请按时到达装货地点');
+        } else {
+          toast('抢单成功！请尽快联系货主确认');
+        }
+      });
+
+      // exec checkpoints
+      $('btn-cp-arrive').addEventListener('click', function () {
+        if (state.execStep === 0) {
+          state.execStep = 1;
+          updateExec();
+          toast('已确认到达装货地点');
+        }
+      });
+      $('btn-cp-start').addEventListener('click', function () {
+        if (state.execStep === 1) {
+          state.execStep = 2;
+          updateExec();
+          toast('已开始运输，请安全驾驶');
+        }
+      });
+      $('btn-cp-finish').addEventListener('click', function () {
+        if (state.execStep === 2) {
+          state.execStep = 3;
+          updateExec();
+          toast('订单已完成，收入 +¥' + (state.order ? state.order.price : '73'));
+          try { localStorage.setItem('hl-driver-last-exec', '3'); } catch (e) {}
+        }
+      });
+      $('btn-exec-back').addEventListener('click', function () { setScreen('dashboard'); updateDashboard(); });
+      $('btn-call-shipper').addEventListener('click', function () { toast('已拨打货主电话'); });
+
+      // tab navigation
+      function tabTo(screen) { setScreen(screen); if (screen === 'dashboard') updateDashboard(); if (screen === 'pool') renderPool('all'); }
+      $('tab-dashboard').addEventListener('click', function () { tabTo('dashboard'); });
+      $('tab-pool').addEventListener('click', function () { tabTo('pool'); });
+      $('tab-msgs').addEventListener('click', function () { setScreen('messages'); });
+      $('tab-profile').addEventListener('click', function () { setScreen('profile'); });
+      $('tab-dashboard2').addEventListener('click', function () { tabTo('dashboard'); });
+      $('tab-msgs2').addEventListener('click', function () { setScreen('messages'); });
+      $('tab-profile2').addEventListener('click', function () { setScreen('profile'); });
+      $('tab-dashboard3').addEventListener('click', function () { tabTo('dashboard'); });
+      $('tab-pool3').addEventListener('click', function () { tabTo('pool'); });
+      $('tab-profile3').addEventListener('click', function () { setScreen('profile'); });
+
+      // profile
+      $('btn-income').addEventListener('click', function () { setScreen('income'); });
+      $('btn-income-detail').addEventListener('click', function () { setScreen('income'); });
+      $('btn-income-back').addEventListener('click', function () { setScreen('profile'); });
+      $('btn-logout').addEventListener('click', function () {
+        if (confirm('确认退出登录？')) { state.online = false; state.hasOrder = false; updateDashboard(); setScreen('login'); toast('已退出登录'); }
+      });
+
+      // message read toggle
+      var msgList = document.querySelector('#screen-messages .msg-list');
+      if (msgList) {
+        msgList.addEventListener('click', function (e) {
+          var item = e.target.closest('.msg-item');
+          if (!item) return;
+          var wasUnread = item.classList.contains('is-unread');
+          item.classList.toggle('is-unread', !wasUnread);
+          var badge = item.querySelector('.msg-badge');
+          if (badge && wasUnread) badge.remove();
+          if (!wasUnread) {
+            toast('已标记为未读');
+          }
+        });
+      }
+
+      // flow chips
+      document.querySelectorAll('#flow-chips .chip').forEach(function (c) {
+        c.addEventListener('click', function () {
+          var s = c.getAttribute('data-step');
+          setScreen(s);
+          if (s === 'dashboard') updateDashboard();
+          if (s === 'pool') renderPool('all');
+          if (s === 'exec' && state.hasOrder) updateExec();
+        });
+      });
+
+      // init
+      updateDashboard();
+      renderPool('all');
+    })();
+  </script>
+</body>
+</html>

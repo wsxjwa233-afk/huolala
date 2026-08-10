@@ -1,0 +1,10 @@
+{
+  "miniprogramRoot": "./",
+  "projectname": "huolala-driver",
+  "appid": "wx1656196694c53572",
+  "setting": {
+    "es6": true,
+    "enhance": true,
+    "compileHotReLoad": true
+  }
+}

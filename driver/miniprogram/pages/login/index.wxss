@@ -1,0 +1,140 @@
+/* pages/login/index.wxss */
+
+.login-container {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #FF6600 0%, #FF8533 50%, #FFF5EE 50%, #FFF5EE 100%);
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+/* Logo 区域 */
+.logo-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 120rpx;
+}
+
+.logo {
+  width: 160rpx;
+  height: 160rpx;
+  background: #FFFFFF;
+  border-radius: 32rpx;
+  box-shadow: 0 8rpx 32rpx rgba(255, 102, 0, 0.3);
+}
+
+.app-name {
+  margin-top: 32rpx;
+  font-size: 48rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+.app-slogan {
+  margin-top: 16rpx;
+  font-size: 28rpx;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* 表单区域 */
+.form-section {
+  margin: 80rpx 48rpx 0;
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 48rpx 40rpx;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.1);
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.form-item {
+  margin-bottom: 40rpx;
+}
+
+.form-label {
+  display: block;
+  font-size: 28rpx;
+  color: #333333;
+  margin-bottom: 16rpx;
+  font-weight: 500;
+}
+
+.form-input {
+  width: 100%;
+  height: 96rpx;
+  background: #F6F6F6;
+  border-radius: 16rpx;
+  padding: 0 32rpx;
+  font-size: 32rpx;
+  box-sizing: border-box;
+}
+
+.code-row {
+  display: flex;
+  align-items: center;
+}
+
+.code-input {
+  flex: 1;
+  margin-right: 24rpx;
+}
+
+.code-btn {
+  width: 240rpx;
+  height: 96rpx;
+  background: #FF6600;
+  color: #FFFFFF;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.code-btn.disabled {
+  background: #CCCCCC;
+  color: #FFFFFF;
+}
+
+.tip-text {
+  font-size: 24rpx;
+  color: #999999;
+  margin-bottom: 40rpx;
+  text-align: center;
+}
+
+.login-btn {
+  width: 100%;
+  height: 96rpx;
+  background: linear-gradient(135deg, #FF6600, #FF8533);
+  color: #FFFFFF;
+  border-radius: 48rpx;
+  font-size: 34rpx;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 24rpx rgba(255, 102, 0, 0.3);
+}
+
+.login-btn.disabled {
+  background: #CCCCCC;
+  box-shadow: none;
+}
+
+/* 协议 */
+.agreement-section {
+  margin: 48rpx 48rpx 0;
+  text-align: center;
+}
+
+.agreement-text {
+  font-size: 24rpx;
+  color: #666666;
+}
+
+.link {
+  color: #FF6600;
+}

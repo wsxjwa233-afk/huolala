@@ -1,0 +1,409 @@
+/* pages/orderList/orderList.wxss — MD3 订单列表 */
+.order-list-page {
+  min-height: 100vh;
+  background: var(--md-surface);
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+/* ========== Tab 切换（MD3 Segmented） ========== */
+.tabs-wrap {
+  padding: 20rpx 28rpx 4rpx;
+  background: var(--md-surface);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.tabs {
+  display: flex;
+  background: var(--md-surface-container-high);
+  border-radius: var(--radius-full);
+  padding: 6rpx;
+  gap: 6rpx;
+}
+
+.tab-item {
+  flex: 1;
+  height: 68rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 26rpx;
+  color: var(--md-on-surface-variant);
+  font-weight: 500;
+  border-radius: var(--radius-full);
+  transition: all var(--duration-2) var(--ease-emphasized);
+  box-sizing: border-box;
+}
+
+.tab-item.active {
+  background: var(--md-surface-container-lowest);
+  color: var(--md-primary);
+  font-weight: 700;
+  box-shadow: var(--shadow-2);
+}
+
+.tab-item:active {
+  opacity: 0.7;
+}
+
+/* ========== 列表 ========== */
+.order-list {
+  padding: 24rpx 28rpx;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  flex: 1;
+}
+
+/* ========== 订单卡片 ========== */
+.order-card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1.5rpx solid rgba(255, 255, 255, 0.9);
+  border-radius: var(--radius-lg);
+  padding: 26rpx 26rpx 24rpx;
+  margin-bottom: 24rpx;
+  box-shadow:
+    0 12rpx 32rpx rgba(31, 60, 120, 0.08),
+    0 2rpx 8rpx rgba(31, 60, 120, 0.05);
+  overflow: hidden;
+  transition: box-shadow var(--duration-2) var(--ease-emphasized),
+              transform var(--duration-2) var(--ease-emphasized);
+}
+
+.order-card:active {
+  box-shadow:
+    0 6rpx 16rpx rgba(31, 60, 120, 0.06),
+    0 1rpx 4rpx rgba(31, 60, 120, 0.04);
+  transform: scale(0.99);
+}
+
+.card-hover {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+/* ========== 卡片头部 ========== */
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20rpx;
+}
+
+.header-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.order-no {
+  font-size: 22rpx;
+  color: var(--md-on-surface-variant);
+  margin-bottom: 6rpx;
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+.order-service {
+  font-size: 24rpx;
+  color: var(--md-on-surface-variant);
+  font-weight: 400;
+}
+
+/* 状态标签配色（MD3 语义） */
+.md-tag.tag-matching { background: rgba(0, 99, 155, 0.1); color: #00639B; border: 1rpx solid rgba(0, 99, 155, 0.2); }
+.md-tag.tag-pending { background: rgba(178, 94, 0, 0.12); color: #B25E00; border: 1rpx solid rgba(178, 94, 0, 0.22); }
+.md-tag.tag-accepted { background: rgba(59, 130, 246, 0.12); color: #1D4ED8; border: 1rpx solid rgba(59, 130, 246, 0.24); }
+.md-tag.tag-arriving,
+.md-tag.tag-loading,
+.md-tag.tag-transporting { background: rgba(0, 99, 155, 0.1); color: #00639B; border: 1rpx solid rgba(0, 99, 155, 0.2); }
+.md-tag.tag-completed { background: rgba(5, 135, 85, 0.1); color: #058755; border: 1rpx solid rgba(5, 135, 85, 0.22); }
+.md-tag.tag-cancelled { background: rgba(110, 110, 110, 0.1); color: #6B7280; border: 1rpx solid rgba(110, 110, 110, 0.18); }
+
+/* ========== 路线 ========== */
+.route {
+  display: flex;
+  align-items: flex-start;
+  gap: 20rpx;
+  padding: 16rpx 0;
+  border-radius: var(--radius-md);
+  background: var(--md-surface-container-low);
+  border: 1rpx solid var(--md-outline-variant);
+  padding-left: 24rpx;
+  padding-right: 20rpx;
+  margin-bottom: 16rpx;
+}
+
+.route-points {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 8rpx;
+  flex-shrink: 0;
+}
+
+.route-dot {
+  width: 24rpx;
+  height: 24rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.route-dot.from {
+  background: var(--md-origin-container);
+}
+
+.route-dot.to {
+  background: var(--md-dest-container);
+}
+
+.dot-core {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: var(--md-origin);
+}
+
+.route-dot.to .dot-core {
+  background: var(--md-dest);
+}
+
+.route-line {
+  width: 2rpx;
+  height: 30rpx;
+  background: var(--md-outline-variant);
+  margin: 4rpx 0;
+  flex-shrink: 0;
+}
+
+.route-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22rpx;
+  padding-top: 4rpx;
+}
+
+.route-text text {
+  display: block;
+  font-size: 27rpx;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+
+.from-text {
+  color: var(--md-on-surface);
+  font-weight: 600;
+}
+
+.to-text {
+  color: var(--md-on-surface-variant);
+  font-weight: 400;
+}
+
+.route-arrow {
+  width: 40rpx;
+  height: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--md-surface-container-lowest);
+  box-shadow: var(--shadow-1);
+}
+
+.route-arrow image {
+  width: 24rpx;
+  height: 24rpx;
+  opacity: 0.5;
+}
+
+/* ========== 订单底部 ========== */
+.order-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid var(--md-outline-variant);
+}
+
+.order-time {
+  font-size: 22rpx;
+  color: var(--md-on-surface-variant);
+}
+
+.order-price-wrap {
+  display: flex;
+  align-items: baseline;
+}
+
+.price-rmb {
+  font-size: 24rpx;
+  font-weight: 800;
+  color: var(--md-primary);
+  font-family: var(--font-mono);
+}
+
+.order-price {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: var(--md-primary);
+  font-family: var(--font-mono);
+  flex-shrink: 0;
+  padding-left: 4rpx;
+  letter-spacing: -0.02em;
+}
+
+/* ========== 司机信息 ========== */
+.driver-info {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin-top: 16rpx;
+  padding: 20rpx 24rpx;
+  background: rgba(59, 130, 246, 0.08);
+  border: 1rpx solid rgba(59, 130, 246, 0.1);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: var(--radius-md);
+}
+
+.driver-avatar {
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 50%;
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: 700;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-2);
+}
+
+.driver-detail {
+  flex: 1;
+  min-width: 0;
+}
+
+.driver-name {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: var(--md-on-primary-container);
+  display: block;
+  margin-bottom: 4rpx;
+}
+
+.driver-phone {
+  font-size: 22rpx;
+  color: var(--md-on-surface-variant);
+  font-family: var(--font-mono);
+}
+
+.contact-btn {
+  width: 72rpx;
+  height: 72rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--md-surface-container-lowest);
+  border-radius: 50%;
+  transition: all var(--duration-2) var(--ease-emphasized);
+  box-shadow: var(--shadow-1);
+}
+
+.contact-hover {
+  background: var(--md-primary);
+  transform: scale(0.92);
+}
+
+.contact-btn image {
+  width: 40rpx;
+  height: 40rpx;
+}
+
+/* ========== 操作按钮 ========== */
+.order-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 20rpx;
+}
+
+.action-btn {
+  flex: 1;
+  height: 76rpx;
+  border-radius: var(--radius-full);
+  font-size: 26rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--duration-2) var(--ease-emphasized);
+  letter-spacing: 0.01em;
+  box-sizing: border-box;
+}
+
+.action-btn:active {
+  transform: scale(0.96);
+}
+
+.action-btn.primary {
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  box-shadow: var(--shadow-2);
+}
+
+.action-btn.primary:active {
+  filter: brightness(0.88);
+}
+
+.action-btn.outline {
+  border: 2rpx solid var(--md-outline);
+  background: var(--md-surface-container-lowest);
+  color: var(--md-on-surface-variant);
+}
+
+.action-btn.outline:active {
+  background: var(--md-primary-container);
+  border-color: var(--md-primary);
+  color: var(--md-primary);
+}
+
+.cancelled-text {
+  color: var(--md-on-surface-variant);
+  font-size: 25rpx;
+  margin-right: auto;
+  align-self: center;
+}
+
+.action-btn.danger {
+  color: var(--md-error);
+  border: 2rpx solid var(--md-error-container);
+  background: var(--md-error-container);
+}
+
+.action-btn.danger:active {
+  filter: brightness(0.94);
+}
+
+/* ========== 安全区 ========== */
+.safe-bottom {
+  height: calc(156rpx + env(safe-area-inset-bottom));
+}

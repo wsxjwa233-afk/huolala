@@ -1,0 +1,343 @@
+/* pages/evaluation/evaluation.wxss — MD3 服务评价 */
+.evaluation-page {
+  min-height: 100vh;
+  background: var(--md-surface);
+  overflow-x: hidden;
+  padding-bottom: 0;
+}
+
+.eval-scroll {
+  box-sizing: border-box;
+}
+
+/* ========== 司机信息区 ========== */
+.driver-section {
+  position: relative;
+  margin: 24rpx 28rpx 0;
+  background: linear-gradient(160deg, #1A5ECB 0%, #2563EB 60%, #3B82F6 100%);
+  border-radius: var(--radius-xl);
+  padding: 48rpx 32rpx 44rpx;
+  text-align: center;
+  color: var(--md-on-primary);
+  overflow: hidden;
+  box-shadow: var(--shadow-brand);
+}
+
+.driver-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1.5rpx, transparent 1.5rpx),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1.5rpx, transparent 1.5rpx);
+  background-size: 56rpx 56rpx;
+}
+
+.driver-avatar {
+  width: 128rpx;
+  height: 128rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  border: 4rpx solid rgba(255, 255, 255, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 24rpx;
+  font-size: 48rpx;
+  font-weight: 700;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+  box-shadow: var(--shadow-3);
+}
+
+.driver-avatar image {
+  width: 100%;
+  height: 100%;
+}
+
+.driver-name {
+  font-size: 32rpx;
+  font-weight: 600;
+  position: relative;
+  z-index: 1;
+}
+
+.driver-sub {
+  font-size: 24rpx;
+  opacity: 0.8;
+  margin-top: 10rpx;
+  position: relative;
+  z-index: 1;
+}
+
+/* ========== 评分卡片 ========== */
+.rating-card {
+  margin: 24rpx 28rpx 0;
+  background: var(--md-surface-container-lowest);
+  border-radius: var(--radius-lg);
+  padding: 32rpx 28rpx;
+  box-shadow: var(--shadow-2);
+}
+
+.section-label {
+  font-size: 27rpx;
+  font-weight: 700;
+  color: var(--md-on-surface);
+  margin-bottom: 8rpx;
+}
+
+.rating-items {
+  margin-top: 8rpx;
+}
+
+.rating-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 26rpx 0;
+  border-bottom: 1rpx solid var(--md-outline-variant);
+}
+
+.rating-item:last-child {
+  border-bottom: none;
+}
+
+.rating-item-label {
+  font-size: 27rpx;
+  color: var(--md-on-surface);
+  font-weight: 500;
+  width: 150rpx;
+  flex-shrink: 0;
+}
+
+.stars-row {
+  display: flex;
+  gap: 14rpx;
+}
+
+.star-btn {
+  padding: 6rpx;
+  transition: transform var(--duration-2) var(--ease-emphasized);
+}
+
+.star-btn:active {
+  transform: scale(0.88);
+}
+
+.star-btn.is-active {
+  animation: star-pop var(--duration-3) var(--ease-emphasized);
+}
+
+@keyframes star-pop {
+  0% { transform: scale(0.8); }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+.star-btn image {
+  width: 52rpx;
+  height: 52rpx;
+}
+
+.rating-desc {
+  font-size: 23rpx;
+  color: var(--md-on-surface-variant);
+  width: 96rpx;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.rating-desc.is-good {
+  color: var(--md-primary);
+  font-weight: 600;
+}
+
+/* ========== 区块 ========== */
+.section {
+  margin: 32rpx 28rpx 0;
+}
+
+.tags-section {
+  background: var(--md-surface-container-lowest);
+  border-radius: var(--radius-lg);
+  padding: 32rpx 28rpx;
+  box-shadow: var(--shadow-2);
+}
+
+.tags-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+  margin-top: 20rpx;
+}
+
+.md-chip--filter {
+  height: 68rpx;
+  padding: 0 24rpx;
+  font-size: 25rpx;
+}
+
+.tag-emoji {
+  font-size: 26rpx;
+}
+
+/* ========== 评价内容 ========== */
+.textarea-wrap {
+  position: relative;
+  margin-top: 20rpx;
+  background: var(--md-surface-container-low);
+  border-radius: var(--radius-md);
+  padding: 24rpx 24rpx 56rpx;
+}
+
+.content-input {
+  width: 100%;
+  min-height: 200rpx;
+  font-size: 28rpx;
+  color: var(--md-on-surface);
+  line-height: 1.6;
+}
+
+.content-placeholder {
+  color: var(--md-on-surface-variant);
+  opacity: 0.6;
+}
+
+.word-count {
+  position: absolute;
+  right: 24rpx;
+  bottom: 20rpx;
+  font-size: 22rpx;
+  color: var(--md-on-surface-variant);
+  font-family: var(--font-mono);
+}
+
+/* ========== 图片上传 ========== */
+.images-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+  margin-top: 20rpx;
+}
+
+.image-item {
+  position: relative;
+  width: 192rpx;
+  height: 192rpx;
+}
+
+.image-item image {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-sm);
+}
+
+.remove-btn {
+  position: absolute;
+  top: -16rpx;
+  right: -16rpx;
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background: var(--md-error);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-2);
+}
+
+.remove-btn image {
+  width: 24rpx;
+  height: 24rpx;
+  filter: brightness(0) invert(1);
+}
+
+.add-image {
+  width: 192rpx;
+  height: 192rpx;
+  border: 3rpx dashed var(--md-outline);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  background: var(--md-surface-container-low);
+  box-sizing: border-box;
+}
+
+.add-image:active {
+  background: var(--md-surface-container-high);
+}
+
+.add-ico {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  background: var(--md-surface-container-high);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.add-ico image {
+  width: 36rpx;
+  height: 36rpx;
+  opacity: 0.6;
+}
+
+.add-image text {
+  font-size: 22rpx;
+  color: var(--md-on-surface-variant);
+  font-family: var(--font-mono);
+}
+
+/* ========== 匿名评价 ========== */
+.anonymous-section {
+  margin: 32rpx 28rpx 0;
+  padding: 8rpx 0;
+}
+
+.anonymous-label {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  font-size: 28rpx;
+  color: var(--md-on-surface);
+}
+
+.anonymous-label checkbox {
+  transform: scale(0.85);
+}
+
+.anonymous-tip {
+  display: block;
+  font-size: 23rpx;
+  color: var(--md-on-surface-variant);
+  margin-top: 10rpx;
+  padding-left: 44rpx;
+}
+
+.eval-safe-bottom {
+  height: calc(220rpx + env(safe-area-inset-bottom, 0px));
+}
+
+/* ========== 提交按钮 ========== */
+.submit-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  background: var(--md-surface-container-lowest);
+  padding: 24rpx 32rpx calc(24rpx + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -4rpx 24rpx rgba(25, 27, 32, 0.08);
+}
+
+.submit-btn {
+  height: 100rpx;
+  font-size: 31rpx;
+  box-shadow: var(--shadow-brand);
+}

@@ -1,0 +1,7 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "与货主沟通",
+  "usingComponents": {
+    "custom-navbar": "/components/custom-navbar/index"
+  }
+}

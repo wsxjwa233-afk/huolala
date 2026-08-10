@@ -1,0 +1,66 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/home/home",
+    "pages/confirmOrder/confirmOrder",
+    "pages/orderTracking/orderTracking",
+    "pages/orderList/orderList",
+    "pages/profile/profile",
+    "pages/messages/messages",
+    "pages/address/address",
+    "pages/address/edit",
+    "pages/coupon/coupon",
+    "pages/orderDetail/orderDetail",
+    "pages/payment/payment",
+    "pages/evaluation/evaluation",
+    "pages/chat/chat",
+    "pages/mapPicker/mapPicker"
+  ],
+  "window": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "货拉拉",
+    "navigationBarBackgroundColor": "#ffffff",
+    "backgroundColor": "#F9FAFB",
+    "enablePullDownRefresh": false
+  },
+  "tabBar": {
+    "color": "#9CA3AF",
+    "selectedColor": "#3B82F6",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页",
+        "iconPath": "assets/tab/home.png",
+        "selectedIconPath": "assets/tab/home-active.png"
+      },
+      {
+        "pagePath": "pages/orderList/orderList",
+        "text": "订单",
+        "iconPath": "assets/tab/orders.png",
+        "selectedIconPath": "assets/tab/orders-active.png"
+      },
+      {
+        "pagePath": "pages/messages/messages",
+        "text": "消息",
+        "iconPath": "assets/tab/messages.png",
+        "selectedIconPath": "assets/tab/messages-active.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的",
+        "iconPath": "assets/tab/profile.png",
+        "selectedIconPath": "assets/tab/profile-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents",
+  "permission": {
+    "scope.userLocation": {
+      "desc": "你的位置信息将用于下单定位和距离计算"
+    }
+  }
+}

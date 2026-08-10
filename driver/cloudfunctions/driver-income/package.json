@@ -1,0 +1,9 @@
+{
+  "name": "driver-income",
+  "version": "1.0.0",
+  "description": "司机端收入统计云函数 - 收入统计、明细、趋势",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

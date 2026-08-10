@@ -1,0 +1,65 @@
+<!-- pages/chat/chat.wxml — MD3 聊天页 -->
+<view class="chat-page">
+  <!-- 自定义导航栏 -->
+  <custom-navbar title="{{driverName}}" show-back mode="solid">
+    <view slot="right" class="nav-call" bindtap="onCallDriver">
+      <image src="/assets/icons/phone-blue.png" mode="aspectFit"></image>
+    </view>
+  </custom-navbar>
+
+  <!-- 聊天区域 -->
+  <scroll-view
+    scroll-y
+    class="message-list"
+    scroll-into-view="last-message"
+    scroll-with-animation
+  >
+    <!-- 会话提示卡 -->
+    <view class="chat-tip">
+      <view class="chat-tip-ico">
+        <image src="/assets/icons/headset.png" mode="aspectFit"></image>
+      </view>
+      <text>您与 {{driverName}} 的对话将受到隐私保护</text>
+    </view>
+
+    <view
+      wx:for="{{messageList}}"
+      wx:key="id"
+      id="msg-{{item.id}}"
+      class="message-item {{item.type === 'user' ? 'user' : 'driver'}}"
+    >
+      <view class="message-avatar" wx:if="{{item.type === 'driver'}}">
+        {{driverName.charAt(0)}}
+      </view>
+
+      <view class="message-content">
+        <view class="message-bubble">
+          <text>{{item.content}}</text>
+        </view>
+        <view class="message-time">{{item.time}}</view>
+      </view>
+
+      <view class="message-avatar user-avatar" wx:if="{{item.type === 'user'}}">
+        我
+      </view>
+    </view>
+
+    <view id="last-message" class="safe-anchor"></view>
+  </scroll-view>
+
+  <!-- 底部输入区 -->
+  <view class="input-bar" style="bottom: {{keyboardHeight}}px;">
+    <view class="input-wrapper">
+      <input
+        class="message-input"
+        value="{{inputText}}"
+        bindinput="onInput"
+        bindconfirm="onSend"
+        placeholder="输入消息..."
+        placeholder-class="input-placeholder"
+        adjust-position
+      />
+    </view>
+    <view class="send-btn {{!inputText.trim() ? 'is-disabled' : ''}}" bindtap="onSend">发送</view>
+  </view>
+</view>

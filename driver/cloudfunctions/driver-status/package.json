@@ -1,0 +1,9 @@
+{
+  "name": "driver-status",
+  "version": "1.0.0",
+  "description": "司机端状态管理云函数 - 上下线切换、位置更新、统计",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

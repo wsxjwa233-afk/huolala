@@ -1,0 +1,10 @@
+{
+  "miniprogramRoot": "./",
+  "projectname": "huolala-custom",
+  "appid": "wxc58e12c804b8411f",
+  "setting": {
+    "es6": true,
+    "enhance": true,
+    "compileHotReLoad": true
+  }
+}

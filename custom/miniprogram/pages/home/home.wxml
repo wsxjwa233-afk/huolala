@@ -1,0 +1,365 @@
+<!-- pages/home/home.wxml — MD3 沉浸式首页 -->
+<view class="home-page">
+  <!-- 沉浸式自定义导航栏（透明叠在地图之上） -->
+  <custom-navbar
+    title="货拉拉"
+    show-back="{{false}}"
+    mode="transparent"
+    text-color="light"
+    placeholder="{{false}}"
+  >
+    <view slot="left" class="nav-city" bindtap="onSelectCity">
+      <image class="nav-city-icon" src="/assets/icons/location.png" mode="widthFix"></image>
+      <text class="nav-city-name">{{city}}</text>
+      <text class="nav-city-caret">▾</text>
+    </view>
+    <view slot="right" class="nav-bell" bindtap="goToMessages" hover-class="nav-bell-hover">
+      <view class="nav-bell-btn">
+        <image src="/assets/icons/bell.png" mode="widthFix"></image>
+        <view class="md-badge md-badge--dot nav-bell-dot" wx:if="{{hasUnread}}"></view>
+      </view>
+    </view>
+  </custom-navbar>
+
+  <!-- 地图 Hero（真实 map 组件，微信原生地图无需 key；key 仅用于逆地址解析等 WebService） -->
+  <view class="map-hero">
+    <map
+      class="hero-map"
+      latitude="{{latitude}}"
+      longitude="{{longitude}}"
+      scale="{{mapScale}}"
+      markers="{{heroMarkers}}"
+      show-location
+      enable-poi
+      bindtap="onMapTap"
+    ></map>
+    <view class="map-pin">
+      <view class="map-pin-bubble">{{pinAddress || '当前位置'}}</view>
+      <view class="map-pin-dot"></view>
+    </view>
+    <!-- 左下角服务说明浮标 -->
+    <view class="map-tip-pill">
+      <view class="map-tip-dot"></view>
+      <text>同城货运 · 极速匹配</text>
+    </view>
+  </view>
+
+  <!-- 内容区（圆角上浮卡片层） -->
+  <view class="home-content">
+    <!-- 服务选择：MD3 卡片组 -->
+    <view class="services" role="tablist">
+      <view
+        class="svc {{currentService === 'haul' ? 'is-on' : ''}}"
+        data-service="haul"
+        bindtap="onSelectService"
+      >
+        <view class="svc-ico-wrap {{currentService === 'haul' ? 'is-on' : ''}}">
+          <image
+            class="svc-ico"
+            src="/assets/icons/service/haul{{currentService === 'haul' ? '-active' : ''}}.png"
+            mode="widthFix"
+          />
+        </view>
+        <text>拉货</text>
+      </view>
+      <view
+        class="svc {{currentService === 'move' ? 'is-on' : ''}}"
+        data-service="move"
+        bindtap="onSelectService"
+      >
+        <view class="svc-ico-wrap {{currentService === 'move' ? 'is-on' : ''}}">
+          <image
+            class="svc-ico"
+            src="/assets/icons/service/move{{currentService === 'move' ? '-active' : ''}}.png"
+            mode="widthFix"
+          />
+        </view>
+        <text>搬家</text>
+      </view>
+      <view
+        class="svc {{currentService === 'porter' ? 'is-on' : ''}}"
+        data-service="porter"
+        bindtap="onSelectService"
+      >
+        <view class="svc-ico-wrap {{currentService === 'porter' ? 'is-on' : ''}}">
+          <image
+            class="svc-ico"
+            src="/assets/icons/service/porter{{currentService === 'porter' ? '-active' : ''}}.png"
+            mode="widthFix"
+          />
+        </view>
+        <text>搬运</text>
+      </view>
+    </view>
+
+    <!-- 地址卡片 -->
+    <view class="addr-card">
+      <!-- 装货地/服务地址 -->
+      <view class="addr-row" bindtap="onSelectFromAddress" hover-class="addr-row-hover">
+        <view class="addr-dot origin">
+          <view class="addr-dot-core"></view>
+        </view>
+        <view class="addr-text">
+          <text class="{{fromAddress ? 'addr-value' : 'addr-placeholder'}}">
+            {{currentService === 'porter' ? (fromAddress || '请输入服务地址') : (fromAddress || '请输入装货地址')}}
+          </text>
+          <text class="addr-sub">{{fromSubText}}</text>
+        </view>
+      </view>
+
+      <!-- 交换按钮（搬运工无需） -->
+      <view class="swap-btn" wx:if="{{currentService !== 'porter'}}" bindtap="onSwapAddress" hover-class="swap-btn-hover">
+        <image src="/assets/icons/swap.png" mode="widthFix"></image>
+      </view>
+
+      <!-- 卸货地（搬运工无卸货地） -->
+      <view class="addr-row" wx:if="{{currentService !== 'porter'}}" bindtap="onSelectToAddress" hover-class="addr-row-hover">
+        <view class="addr-dot dest">
+          <view class="addr-dot-core"></view>
+        </view>
+        <view class="addr-text">
+          <text class="{{toAddress ? 'addr-value' : 'addr-placeholder'}}">
+            {{toAddress || '请输入卸货地址'}}
+          </text>
+          <text class="addr-sub">{{toSubText}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 拉货场景 -->
+    <view class="scene-panel {{currentService === 'haul' ? 'is-show' : ''}}">
+      <view class="scene-head">
+        <view class="md-tag md-tag--primary">运力匹配</view>
+        <view class="scene-head-desc">选车型和起终点</view>
+      </view>
+
+      <!-- 车型选择 -->
+      <view class="veh-pick" bindtap="onSelectVehicle" hover-class="veh-pick-hover">
+        <view class="vp-ico">
+          <image class="vp-ico-img" src="/assets/icons/vehicle/{{selectedVehicle.icon}}.png" mode="widthFix"></image>
+        </view>
+        <view class="vp-body">
+          <view class="vp-k">司机车型要求</view>
+          <view class="vp-name">{{selectedVehicle.name}}</view>
+          <view class="vp-load">{{selectedVehicle.desc}}</view>
+        </view>
+        <view class="vp-meta">
+          <view class="vp-price"><text class="vp-rmb">¥</text>{{selectedVehicle.startPrice}}</view>
+          <view class="vp-change">更换车型</view>
+        </view>
+        <view class="vp-chevron">›</view>
+      </view>
+
+      <view class="opts">
+        <view class="opt-chip" bindtap="onSelectTime" hover-class="opt-chip-hover">
+          <view class="opt-ico">
+            <image src="/assets/icons/clock.png" mode="widthFix"></image>
+          </view>
+          <view class="opt-body">
+            <view class="k">用车时间</view>
+            <view class="v">{{bookTime}}</view>
+          </view>
+          <view class="opt-caret">▾</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 搬家场景 -->
+    <view class="scene-panel {{currentService === 'move' ? 'is-show' : ''}}">
+      <view class="scene-head">
+        <view class="md-tag md-tag--warning">搬家套餐</view>
+        <view class="scene-head-desc">微面起步 · 按出力方式选价</view>
+      </view>
+
+      <view class="fixed-veh" bindtap="onSelectVehicle" hover-class="veh-pick-hover">
+        <view class="k">可选车型</view>
+        <view class="v">
+          <image class="fveh-ico" src="/assets/icons/vehicle/{{selectedVehicle.icon}}.png" mode="widthFix"></image>
+          {{selectedVehicle.name}}
+          <view class="lock">点击更换</view>
+        </view>
+      </view>
+
+      <view class="pkg-list">
+        <view
+          class="pkg-card {{movePkg === 'deluxe' ? 'is-on' : ''}}"
+          data-pkg="deluxe"
+          bindtap="onSelectPkg"
+        >
+          <view class="pkg-radio">
+            <text wx:if="{{movePkg === 'deluxe'}}">✓</text>
+          </view>
+          <view class="pkg-body">
+            <view class="pkgName-row">
+              <view class="pkg-name">全程搬</view>
+              <view class="pkg-badge">推荐</view>
+            </view>
+            <view class="pkg-desc">
+              用户不出力 · 师傅全程搬运装卸
+            </view>
+            <view class="pkg-price"><text class="vp-rmb">¥</text>388<small>含微面</small></view>
+          </view>
+        </view>
+        <view
+          class="pkg-card {{movePkg === 'full' ? 'is-on' : ''}}"
+          data-pkg="full"
+          bindtap="onSelectPkg"
+        >
+          <view class="pkg-radio">
+            <text wx:if="{{movePkg === 'full'}}">✓</text>
+          </view>
+          <view class="pkg-body">
+            <view class="pkgName-row">
+              <view class="pkg-name">协助搬</view>
+            </view>
+            <view class="pkg-desc">
+              用户出力 · 师傅协助搬抬
+            </view>
+            <view class="pkg-price"><text class="vp-rmb">¥</text>268<small>含微面</small></view>
+          </view>
+        </view>
+        <view
+          class="pkg-card {{movePkg === 'half' ? 'is-on' : ''}}"
+          data-pkg="half"
+          bindtap="onSelectPkg"
+        >
+          <view class="pkg-radio">
+            <text wx:if="{{movePkg === 'half'}}">✓</text>
+          </view>
+          <view class="pkg-body">
+            <view class="pkgName-row">
+              <view class="pkg-name">仅用车</view>
+            </view>
+            <view class="pkg-desc">
+              自己搬 · 只要微面运力
+            </view>
+            <view class="pkg-price"><text class="vp-rmb">¥</text>168<small>含微面</small></view>
+          </view>
+        </view>
+      </view>
+
+      <view class="opts" style="margin-top: 24rpx;">
+        <view class="opt-chip" bindtap="onSelectTime" hover-class="opt-chip-hover">
+          <view class="opt-ico">
+            <image src="/assets/icons/clock.png" mode="widthFix"></image>
+          </view>
+          <view class="opt-body">
+            <view class="k">用车时间</view>
+            <view class="v">{{bookTime}}</view>
+          </view>
+          <view class="opt-caret">▾</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 搬运工场景 -->
+    <view class="scene-panel {{currentService === 'porter' ? 'is-show' : ''}}">
+      <view class="scene-head">
+        <view class="md-tag md-tag--success">纯人工</view>
+        <view class="scene-head-desc">不用车 · 点击选择服务场景</view>
+      </view>
+
+      <scroll-view class="task-scroll" scroll-x enhanced show-scrollbar="false" bindscroll="onTaskScroll" scroll-into-view="task_item_{{taskScrollTarget}}" scroll-with-animation="true">
+        <view class="task-grid">
+          <view
+            class="task-chip {{selectedPorterTask.id === item.id ? 'is-on' : ''}}"
+            wx:for="{{porterTasks}}"
+            wx:key="id"
+            id="task_item_{{index}}"
+            data-task="{{item.id}}"
+            bindtap="onSelectPorterTask"
+          >
+            <view class="t-check"><text wx:if="{{selectedPorterTask.id === item.id}}">✓</text></view>
+            <view class="t-ico">{{item.emoji}}</view>
+            <view class="t-name">{{item.name}}</view>
+            <view class="t-desc">{{item.desc}}</view>
+            <view class="t-price">¥{{item.price}} 起</view>
+          </view>
+        </view>
+      </scroll-view>
+
+      <!-- 滑动指示器 -->
+      <view class="scroll-indicator">
+        <view class="nav-arrow left" bindtap="onTaskNav" data-dir="left">‹</view>
+        <view class="indicator-dots">
+          <view
+            wx:for="{{taskPages}}"
+            wx:key="index"
+            class="dot {{taskCurrentPage === index ? 'active' : ''}}"
+            bindtap="onTaskDotTap"
+            data-page="{{index}}"
+          ></view>
+        </view>
+        <view class="nav-arrow right" bindtap="onTaskNav" data-dir="right">›</view>
+      </view>
+
+      <view class="opts" style="margin-top: 24rpx;">
+        <view class="opt-chip" bindtap="onSelectTime" hover-class="opt-chip-hover">
+          <view class="opt-ico">
+            <image src="/assets/icons/clock.png" mode="widthFix"></image>
+          </view>
+          <view class="opt-body">
+            <view class="k">预约时间</view>
+            <view class="v">{{bookTime}}</view>
+          </view>
+          <view class="opt-caret">▾</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="home-bottom-space"></view>
+  </view>
+
+  <!-- 固定底部 CTA（tabBar 页面 fixed bottom:0 即紧贴 tabBar 顶部，无需抬升） -->
+  <view class="cta-bar">
+    <view class="cta-hint" wx:if="{{currentService === 'haul'}}">约 7.5 公里 · 超里程按车型计价</view>
+    <view class="cta-hint" wx:if="{{currentService === 'move'}}">微面一口价 · 全程搬运</view>
+    <view class="cta-hint" wx:if="{{currentService === 'porter'}}">纯人工按项计费 · 不用车</view>
+    <view class="cta-main">
+      <view class="cta-price">
+        <view class="cta-price-label">{{currentService === 'move' ? '套餐价' : '预估起步'}}</view>
+        <view class="cta-price-val">
+          <text class="vp-rmb">¥</text>{{estimatePrice}}
+          <text class="cta-price-unit">起</text>
+        </view>
+      </view>
+      <button class="btn btn-primary cta-btn" bindtap="onCallCar">
+        {{callBtnText}}
+      </button>
+    </view>
+  </view>
+
+  <!-- 车型选择弹窗（MD3 Bottom Sheet） -->
+  <view class="md-overlay {{showVehicleSheet ? 'is-open' : ''}}" bindtap="onCloseVehicleSheet"></view>
+  <view class="md-sheet {{showVehicleSheet ? 'is-open' : ''}}" catchtap="noopSheetTap">
+    <view class="md-sheet-handle"></view>
+    <view class="md-sheet-head">
+      <text class="md-sheet-title">选择车型</text>
+      <view class="md-icon-btn sheet-close" bindtap="onCloseVehicleSheet">
+        <image src="/assets/icons/close.png" mode="widthFix"></image>
+      </view>
+    </view>
+    <view class="sheet-sub">不同车型 · 计价与载重不同</view>
+    <scroll-view class="veh-list" scroll-y>
+      <view
+        wx:for="{{vehicleTypes}}"
+        wx:key="id"
+        class="veh-item {{selectedVehicle.id === item.id ? 'is-on' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onSelectVehicleItem"
+      >
+        <view class="veh-ico">
+          <image class="veh-ico-img" src="/assets/icons/vehicle/{{item.icon}}.png" mode="widthFix"></image>
+        </view>
+        <view class="veh-info">
+          <view class="name">{{item.name}}</view>
+          <view class="desc">{{item.desc}}</view>
+          <view class="price">起步价 ¥{{item.startPrice}} / 5公里</view>
+        </view>
+        <view class="veh-radio" wx:if="{{selectedVehicle.id === item.id}}">
+          <text>✓</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</view>

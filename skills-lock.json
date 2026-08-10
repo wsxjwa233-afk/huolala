@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "skills": {
+    "grill-me": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "skillPath": "skills/productivity/grill-me/SKILL.md",
+      "computedHash": "7edd436132b43ea2973710f0c28a9879c9b0910651eb89a991a7e98cb6dbbacb"
+    },
+    "grill-with-docs": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "skillPath": "skills/engineering/grill-with-docs/SKILL.md",
+      "computedHash": "96718e0a89e48c7d76cc9759c7094a82ff34eb89ddc46a30388063fa9812356f"
+    },
+    "handoff": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "skillPath": "skills/productivity/handoff/SKILL.md",
+      "computedHash": "7b03a812d5ca10fa8fe69d4cf8a34542684db51f5db0271254b96074e9f3a243"
+    },
+    "hyperplan": {
+      "source": "code-yeongyu/oh-my-openagent",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/hyperplan/SKILL.md",
+      "computedHash": "100ef5d2fb403b40f13de88cd81baf9e9cb74ac1864ef172f3ded4d315c93d9e"
+    },
+    "improve-codebase-architecture": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
+      "computedHash": "569299a60c8e93880f3b3c1eca55578f58f7e1a4155876edb4cb814da3d6b3ea"
+    },
+    "pre-publish-review": {
+      "source": "code-yeongyu/oh-my-openagent",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/pre-publish-review/SKILL.md",
+      "computedHash": "5bd8a02f18781bfddf150d8324045a78e23e595cb9817c3e15675d668ccdd584"
+    },
+    "remove-deadcode": {
+      "source": "code-yeongyu/oh-my-openagent",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/remove-deadcode/SKILL.md",
+      "computedHash": "35006d391550f87fc8f2358b6ee7c046477d1b9cb2e7d3401f791f576af3287f"
+    },
+    "setup-matt-pocock-skills": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "skillPath": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
+      "computedHash": "509889c1c4970485fdd558df50142d4bf28d6f40866923637c32e64689c9fbda"
+    },
+    "tdd": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "skillPath": "skills/engineering/tdd/SKILL.md",
+      "computedHash": "7ac19bf391ceb23266ed5b4f81068201eaa38dcf76d0b59850d49c2c9e426d63"
+    },
+    "work-with-pr": {
+      "source": "code-yeongyu/oh-my-openagent",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/work-with-pr/SKILL.md",
+      "computedHash": "8d651b4cdc7bfed9f9c6c593c7ac414a92e6714be51c86b1de012f0283d2efc4"
+    }
+  }
+}

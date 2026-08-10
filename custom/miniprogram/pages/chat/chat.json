@@ -1,0 +1,7 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "联系司机",
+  "usingComponents": {
+    "custom-navbar": "/components/custom-navbar/index"
+  }
+}

@@ -1,0 +1,65 @@
+<!-- pages/address/address.wxml — MD3 地址管理 -->
+<view class="address-page">
+  <!-- 自定义导航栏 -->
+  <custom-navbar title="常用地址" show-back mode="solid"></custom-navbar>
+
+  <scroll-view scroll-y class="addr-scroll" style="height: 100vh;">
+    <!-- 地址列表 -->
+    <view class="address-list" wx:if="{{addressList.length > 0}}">
+      <view
+        wx:for="{{addressList}}"
+        wx:key="id"
+        class="address-card {{item.isDefault ? 'is-default' : ''}}"
+      >
+        <view class="card-main" bindtap="onSelectAddress" data-id="{{item.id}}" hover-class="card-main-hover">
+          <view class="card-header">
+            <view class="md-tag md-tag--primary" wx:if="{{item.isDefault}}">默认</view>
+            <view class="md-tag md-tag--warning" wx:if="{{item.tag === 'home'}}">家</view>
+            <view class="md-tag md-tag--info" wx:if="{{item.tag === 'company'}}">公司</view>
+            <text class="name">{{item.name}}</text>
+          </view>
+          <view class="address-detail">{{item.address}}</view>
+          <view class="address-phone">{{item.phone}}</view>
+        </view>
+
+        <view class="card-actions">
+          <view class="action-btn" bindtap="onSetDefault" data-id="{{item.id}}" hover-class="action-hover">
+            <image class="action-icon" src="/assets/icons/star.png" mode="aspectFit"></image>
+            <text>{{item.isDefault ? '已默认' : '设为默认'}}</text>
+          </view>
+          <view class="action-btn" bindtap="onEditAddress" data-id="{{item.id}}" hover-class="action-hover">
+            <image class="action-icon" src="/assets/icons/edit.png" mode="aspectFit"></image>
+            <text>编辑</text>
+          </view>
+          <view class="action-btn danger" bindtap="onDeleteAddress" data-id="{{item.id}}" hover-class="action-hover">
+            <image class="action-icon" src="/assets/icons/delete.png" mode="aspectFit"></image>
+            <text>删除</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="md-empty" wx:else>
+      <view class="md-empty-icon">
+        <image src="/assets/icons/location.png" mode="aspectFit"></image>
+      </view>
+      <view class="md-empty-title">暂无地址</view>
+      <view class="md-empty-desc">添加常用地址，下单更便捷</view>
+    </view>
+
+    <view class="addr-safe-bottom"></view>
+  </scroll-view>
+
+  <!-- 添加按钮 -->
+  <view class="add-bar">
+    <button class="add-btn" bindtap="onAddAddress">
+      <image class="add-icon" src="/assets/icons/add.png" mode="aspectFit"></image>
+      新增地址
+    </button>
+    <button class="location-btn" bindtap="onChooseLocation">
+      <image class="location-icon" src="/assets/icons/location.png" mode="aspectFit"></image>
+      地图选点
+    </button>
+  </view>
+</view>

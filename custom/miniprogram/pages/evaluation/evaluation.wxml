@@ -1,0 +1,128 @@
+<!-- pages/evaluation/evaluation.wxml — MD3 服务评价 -->
+<view class="evaluation-page">
+  <!-- 自定义导航栏 -->
+  <custom-navbar title="服务评价" show-back mode="solid"></custom-navbar>
+
+  <scroll-view scroll-y class="eval-scroll" style="height: 100vh;">
+    <!-- 司机信息 -->
+    <view class="driver-section">
+      <view class="driver-avatar">
+        <image wx:if="{{driverAvatar}}" src="{{driverAvatar}}" mode="aspectFill"></image>
+        <text wx:else>{{driverName.charAt(0)}}</text>
+      </view>
+      <view class="driver-name">感谢您对 {{driverName}} 的评价</view>
+      <view class="driver-sub">您的反馈将帮助我们做得更好</view>
+    </view>
+
+    <!-- 评分区域 -->
+    <view class="rating-card">
+      <view class="section-label">请对本次服务评分</view>
+
+      <!-- 分项评分 -->
+      <view class="rating-items">
+        <view class="rating-item" wx:for="{{ratingDimensions}}" wx:key="key">
+          <view class="rating-item-label">{{item.label}}</view>
+          <view class="stars-row">
+            <view
+              wx:for="{{5}}"
+              wx:for-item="star"
+              wx:key="star"
+              class="star-btn {{star < ratings[item.key] ? 'is-active' : ''}}"
+              bindtap="onSetRating"
+              data-dimension="{{item.key}}"
+              data-rating="{{star + 1}}"
+            >
+              <image src="/assets/icons/star{{star < ratings[item.key] ? '-active' : ''}}.png" mode="aspectFit"></image>
+            </view>
+          </view>
+          <view class="rating-desc {{ratings[item.key] >= 4 ? 'is-good' : ''}}">{{ratingLabels[ratings[item.key]]}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 标签选择 -->
+    <view class="section tags-section">
+      <view class="section-label">选择标签（可选）</view>
+      <view class="tags-wrap">
+        <view
+          wx:for="{{availableTags}}"
+          wx:key="id"
+          class="md-chip md-chip--filter {{tags.includes(item.id) ? 'is-on' : ''}}"
+          bindtap="onToggleTag"
+          data-tag="{{item.id}}"
+        >
+          <text class="tag-emoji">{{item.emoji}}</text>
+          <text class="tag-label">{{item.label}}</text>
+          <view class="chip-check" wx:if="{{tags.includes(item.id)}}"><text>✓</text></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 评价内容 -->
+    <view class="section">
+      <view class="section-label">写下您的评价（可选）</view>
+      <view class="textarea-wrap">
+        <textarea
+          class="content-input"
+          placeholder="分享您的使用体验，帮助我们做得更好..."
+          placeholder-class="content-placeholder"
+          value="{{content}}"
+          bindinput="onContentInput"
+          maxlength="{{maxContentLength}}"
+        />
+        <view class="word-count">{{content.length}}/{{maxContentLength}}</view>
+      </view>
+    </view>
+
+    <!-- 图片上传 -->
+    <view class="section">
+      <view class="section-label">上传图片（可选）</view>
+      <view class="images-wrap">
+        <view
+          wx:for="{{images}}"
+          wx:key="index"
+          class="image-item"
+        >
+          <image src="{{item}}" mode="aspectFill" bindtap="onPreviewImage" data-url="{{item}}"></image>
+          <view class="remove-btn" bindtap="onRemoveImage" data-index="{{index}}">
+            <image src="/assets/icons/close.png" mode="aspectFit"></image>
+          </view>
+        </view>
+        <view
+          wx:if="{{images.length < maxImages}}"
+          class="add-image"
+          bindtap="onChooseImage"
+        >
+          <view class="add-ico">
+            <image src="/assets/icons/camera.png" mode="aspectFit"></image>
+          </view>
+          <text>{{images.length}}/{{maxImages}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 匿名评价 -->
+    <view class="anonymous-section">
+      <checkbox-group bindchange="onAnonymousChange">
+        <label class="anonymous-label">
+          <checkbox value="anonymous" checked="{{isAnonymous}}" color="#1A5ECB" />
+          <text>匿名评价</text>
+        </label>
+      </checkbox-group>
+      <text class="anonymous-tip">匿名评价不会显示您的头像和昵称</text>
+    </view>
+
+    <view class="eval-safe-bottom"></view>
+  </scroll-view>
+
+  <!-- 提交按钮 -->
+  <view class="submit-bar">
+    <button
+      class="md-btn md-btn--filled md-btn--block submit-btn {{canEvaluate ? '' : 'md-btn--disabled'}}"
+      bindtap="onSubmit"
+      disabled="{{submitting || !canEvaluate}}"
+    >
+      {{submitting ? '提交中...' : (canEvaluate ? '提交评价' : '暂不可评价')}}
+    </button>
+  </view>
+</view>

@@ -1,0 +1,423 @@
+/* pages/orderExecute/orderExecute.wxss — MD3 订单执行 */
+.exec-page {
+  min-height: 100vh;
+  background: var(--md-surface);
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+/* ========== 地图区 ========== */
+.exec-map {
+  height: 400rpx;
+  position: relative;
+  flex-shrink: 0;
+  background: linear-gradient(160deg, #FFF1EA 0%, #FFE7D4 100%);
+  overflow: hidden;
+}
+
+.map-roads {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(228, 82, 0, 0.08) 2rpx, transparent 2rpx),
+    linear-gradient(90deg, rgba(228, 82, 0, 0.08) 2rpx, transparent 2rpx);
+  background-size: 80rpx 80rpx;
+}
+
+/* 模拟道路 */
+.map-svg-placeholder {
+  position: absolute;
+  inset: 0;
+}
+
+.road-h1, .road-h2 {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 14rpx;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2rpx 8rpx rgba(228, 82, 0, 0.06);
+}
+
+.road-h1 { top: 28%; }
+.road-h2 { top: 66%; }
+
+.road-v1, .road-v2 {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14rpx;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 2rpx 0 8rpx rgba(228, 82, 0, 0.06);
+}
+
+.road-v1 { left: 32%; }
+.road-v2 { left: 72%; }
+
+.route-path {
+  position: absolute;
+  width: 55%;
+  height: 6rpx;
+  background: var(--md-primary);
+  top: 52%;
+  left: 20%;
+  transform: rotate(-18deg);
+  border-radius: var(--radius-full);
+  box-shadow: 0 2rpx 8rpx rgba(228, 82, 0, 0.3);
+}
+
+/* 起点/终点 */
+.pin-origin {
+  position: absolute;
+  left: 20%;
+  top: 55%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6rpx;
+  transform: translate(-50%, -50%);
+}
+
+.pin-circle {
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 50%;
+  border: 4rpx solid #FFFFFF;
+  box-shadow: var(--shadow-2);
+}
+
+.pin-circle.origin { background: var(--md-primary); }
+.pin-circle.dest { background: var(--md-warning); }
+
+.pin-label {
+  font-size: 18rpx;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: var(--md-primary);
+  padding: 4rpx 12rpx;
+  border-radius: var(--radius-xs);
+  box-shadow: var(--shadow-1);
+}
+
+.pin-dest {
+  position: absolute;
+  right: 20%;
+  top: 32%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6rpx;
+  transform: translate(50%, -50%);
+}
+
+.pin-dest .pin-label { background: var(--md-warning); }
+
+/* 司机位置 */
+.driver-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  transition: left 1.5s ease, top 1.5s ease;
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pin-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(228, 82, 0, 0.35);
+  animation: pin-pulse 1.8s var(--ease-standard) infinite;
+}
+
+@keyframes pin-pulse {
+  0% { transform: scale(0.8); opacity: 0.9; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+.pin-inner {
+  width: 28rpx;
+  height: 28rpx;
+  border-radius: 50%;
+  background: var(--md-primary);
+  border: 4rpx solid #FFFFFF;
+  box-shadow: var(--shadow-2);
+  position: relative;
+  z-index: 1;
+}
+
+/* ========== 内容区 ========== */
+.exec-content {
+  position: relative;
+  z-index: 2;
+  margin-top: -40rpx;
+  background: var(--md-surface);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding-top: 32rpx;
+  box-shadow: 0 -8rpx 32rpx rgba(228, 82, 0, 0.12);
+}
+
+/* 状态卡片 */
+.exec-status {
+  background: var(--md-surface-container-lowest);
+  border-radius: var(--radius-lg);
+  padding: 28rpx;
+  margin: 0 28rpx 24rpx;
+  box-shadow: var(--shadow-2);
+  border-top: 6rpx solid var(--md-primary);
+}
+
+.exec-title {
+  display: block;
+  font-size: 34rpx;
+  font-weight: 800;
+  color: var(--md-on-surface);
+  margin-bottom: 28rpx;
+  letter-spacing: -0.01em;
+}
+
+/* 步骤条 */
+.steps {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  margin-bottom: 8rpx;
+}
+
+.steps::before {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 16rpx;
+  height: 2rpx;
+  background: var(--md-outline-variant);
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+  flex: 1;
+  position: relative;
+  z-index: 1;
+}
+
+.step-dot {
+  width: 32rpx;
+  height: 32rpx;
+  border-radius: 50%;
+  background: var(--md-surface-container-lowest);
+  border: 3rpx solid var(--md-outline-variant);
+  transition: all var(--duration-3) var(--ease-emphasized);
+  box-sizing: border-box;
+  box-shadow: var(--shadow-1);
+}
+
+.step.is-done .step-dot,
+.step.is-now .step-dot {
+  background: var(--md-primary);
+  border-color: var(--md-primary);
+}
+
+.step.is-now .step-dot {
+  box-shadow: 0 0 0 8rpx var(--md-primary-container), var(--shadow-2);
+  transform: scale(1.1);
+}
+
+.step-label {
+  font-size: 22rpx;
+  color: var(--md-on-surface-variant);
+  text-align: center;
+  line-height: 1.3;
+  transition: color var(--duration-2) var(--ease-emphasized);
+}
+
+.step.is-done .step-label,
+.step.is-now .step-label {
+  color: var(--md-on-surface);
+  font-weight: 700;
+}
+
+/* ========== 打卡点 ========== */
+.checkpoints {
+  background: var(--md-surface-container-lowest);
+  border-radius: var(--radius-lg);
+  padding: 12rpx 28rpx;
+  margin: 0 28rpx 24rpx;
+  box-shadow: var(--shadow-2);
+}
+
+.cancel-order-row {
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid var(--md-outline-variant);
+  margin-bottom: 8rpx;
+}
+
+.btn-cancel-order {
+  height: 72rpx;
+  border-radius: var(--radius-md);
+  border: 2rpx solid var(--md-error-container);
+  background: var(--md-error-container);
+  color: var(--md-error);
+  font-size: 26rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.btn-cancel-order::after { border: none; }
+
+.checkpoint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 26rpx 0;
+  border-bottom: 1rpx solid var(--md-outline-variant);
+}
+
+.checkpoint:last-child {
+  border-bottom: none;
+}
+
+.cp-label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.cp-title {
+  font-size: 29rpx;
+  font-weight: 600;
+  color: var(--md-on-surface);
+}
+
+.cp-sub {
+  font-size: 23rpx;
+  color: var(--md-on-surface-variant);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 打卡按钮 */
+.check-btn {
+  padding: 14rpx 32rpx;
+  border-radius: var(--radius-full);
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  font-size: 24rpx;
+  font-weight: 700;
+  flex-shrink: 0;
+  border: none;
+  transition: all var(--duration-2) var(--ease-emphasized);
+  box-shadow: var(--shadow-brand-sm);
+}
+
+.check-btn::after { border: none; }
+
+.check-btn:active {
+  transform: scale(0.94);
+  filter: brightness(0.88);
+}
+
+.check-btn.is-done {
+  background: var(--md-success-container);
+  color: var(--md-on-success-container);
+  box-shadow: none;
+}
+
+.check-btn.is-waiting {
+  background: var(--md-surface-container-high);
+  color: var(--md-outline);
+  box-shadow: none;
+  pointer-events: none;
+}
+
+/* ========== 货主信息 ========== */
+.shipper-card {
+  background: var(--md-surface-container-lowest);
+  border-radius: var(--radius-lg);
+  padding: 28rpx;
+  margin: 0 28rpx 24rpx;
+  box-shadow: var(--shadow-2);
+}
+
+.shipper-row {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.shipper-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.shipper-name {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--md-on-surface);
+}
+
+.shipper-phone {
+  font-size: 23rpx;
+  color: var(--md-on-surface-variant);
+  font-family: var(--font-mono);
+}
+
+.call-btn {
+  min-height: 68rpx;
+  padding: 0 24rpx;
+  border-radius: var(--radius-full);
+  font-size: 24rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  flex-shrink: 0;
+}
+
+.call-icon {
+  width: 30rpx;
+  height: 30rpx;
+}
+
+/* ========== 订单信息 ========== */
+.order-info {
+  background: var(--md-surface-container-low);
+  border-radius: var(--radius-md);
+  padding: 24rpx 28rpx;
+  margin: 0 28rpx 24rpx;
+}
+
+.order-meta {
+  font-size: 24rpx;
+  color: var(--md-on-surface-variant);
+  font-family: var(--font-mono);
+  line-height: 1.5;
+}
+
+/* ========== 空状态 ========== */
+.empty-img {
+  width: 72rpx;
+  height: 72rpx;
+  opacity: 0.5;
+}
+
+/* ========== 安全区 ========== */
+.safe-bottom {
+  height: calc(156rpx + env(safe-area-inset-bottom));
+}

@@ -1,0 +1,7 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "收入明细",
+  "usingComponents": {
+    "custom-navbar": "/components/custom-navbar/index"
+  }
+}

@@ -1,0 +1,119 @@
+<!-- pages/coupon/coupon.wxml — MD3 优惠券 -->
+<view class="coupon-page">
+  <!-- 自定义导航栏 -->
+  <custom-navbar title="我的优惠券" show-back mode="solid"></custom-navbar>
+
+  <!-- Tab 切换（MD3 Segmented） -->
+  <view class="tabs-wrap">
+    <view class="tabs">
+      <view
+        wx:for="{{tabs}}"
+        wx:key="key"
+        class="tab-item {{currentTab === item.key ? 'active' : ''}}"
+        bindtap="onTabChange"
+        data-key="{{item.key}}"
+      >
+        {{item.text}}
+      </view>
+    </view>
+  </view>
+
+  <scroll-view scroll-y class="coupon-list" style="height: calc(100vh - {{selectMode ? '420rpx' : '280rpx'}});">
+    <!-- 可用优惠券 -->
+    <block wx:if="{{currentTab === 'available'}}">
+      <view class="coupon-item" wx:for="{{availableCoupons}}" wx:key="id" bindtap="onUseCoupon" data-id="{{item.id}}">
+        <view class="coupon-left">
+          <view class="coupon-value">
+            <block wx:if="{{item.amount > 0}}">
+              <text class="yen">¥</text>
+              <text class="amount">{{item.amount}}</text>
+            </block>
+            <block wx:else>
+              <text class="amount">{{item.discount * 10}}折</text>
+            </block>
+          </view>
+          <view class="coupon-threshold" wx:if="{{item.threshold}}">满 {{item.threshold}} 可用</view>
+        </view>
+        <view class="coupon-right">
+          <view class="coupon-name">{{item.name}}</view>
+          <view class="coupon-desc">{{item.desc}}</view>
+          <view class="coupon-date">有效期至 {{item.validDate}}</view>
+          <button class="use-btn" wx:if="{{!selectMode}}" data-id="{{item.id}}" catchtap="onUseCoupon">立即使用</button>
+          <view class="select-hint" wx:if="{{selectMode}}">
+            <view class="select-circle"><text>✓</text></view>
+            点击选择
+          </view>
+        </view>
+        <view class="coupon-notch top"></view>
+        <view class="coupon-notch bottom"></view>
+      </view>
+
+      <view class="md-empty" wx:if="{{availableCoupons.length === 0}}">
+        <view class="md-empty-icon">
+          <image src="/assets/icons/coupon.png" mode="aspectFit"></image>
+        </view>
+        <view class="md-empty-title">暂无可用优惠券</view>
+        <view class="md-empty-desc">快去领取更多优惠吧</view>
+      </view>
+    </block>
+
+    <!-- 已使用 -->
+    <block wx:if="{{currentTab === 'used'}}">
+      <view class="coupon-item is-used" wx:for="{{usedCoupons}}" wx:key="id">
+        <view class="coupon-left">
+          <view class="coupon-value">
+            <text class="yen">¥</text>
+            <text class="amount">{{item.amount}}</text>
+          </view>
+        </view>
+        <view class="coupon-right">
+          <view class="coupon-name">{{item.name}}</view>
+          <view class="coupon-date">已使用</view>
+          <view class="used-stamp">已使用</view>
+        </view>
+        <view class="coupon-notch top"></view>
+        <view class="coupon-notch bottom"></view>
+      </view>
+
+      <view class="md-empty" wx:if="{{usedCoupons.length === 0}}">
+        <view class="md-empty-icon">
+          <image src="/assets/icons/coupon.png" mode="aspectFit"></image>
+        </view>
+        <view class="md-empty-title">暂无已使用优惠券</view>
+      </view>
+    </block>
+
+    <!-- 已过期 -->
+    <block wx:if="{{currentTab === 'expired'}}">
+      <view class="coupon-item is-expired" wx:for="{{expiredCoupons}}" wx:key="id">
+        <view class="coupon-left">
+          <view class="coupon-value">
+            <text class="yen">¥</text>
+            <text class="amount">{{item.amount}}</text>
+          </view>
+        </view>
+        <view class="coupon-right">
+          <view class="coupon-name">{{item.name}}</view>
+          <view class="coupon-date">已过期</view>
+          <view class="used-stamp expired">已过期</view>
+        </view>
+        <view class="coupon-notch top"></view>
+        <view class="coupon-notch bottom"></view>
+      </view>
+
+      <view class="md-empty" wx:if="{{expiredCoupons.length === 0}}">
+        <view class="md-empty-icon">
+          <image src="/assets/icons/coupon.png" mode="aspectFit"></image>
+        </view>
+        <view class="md-empty-title">暂无已过期优惠券</view>
+      </view>
+    </block>
+
+    <view class="safe-bottom"></view>
+  </scroll-view>
+
+  <!-- 选择模式下的底部按钮 -->
+  <view class="select-bar" wx:if="{{selectMode}}">
+    <button class="no-coupon-btn" bindtap="onNoCoupon">不使用优惠券</button>
+  </view>
+</view>

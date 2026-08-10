@@ -1,0 +1,123 @@
+<!-- pages/workbench/workbench.wxml — MD3 司机工作台 -->
+<view class="driver-page workbench-page">
+  <!-- 沉浸式导航栏（渐变模式） -->
+  <custom-navbar title="工作台" show-back="{{false}}" mode="gradient" text-color="light"></custom-navbar>
+
+  <!-- 品牌 Hero 头部 -->
+  <view class="page-head">
+    <view class="head-ring ring-1"></view>
+    <view class="head-ring ring-2"></view>
+    <view class="head-grid"></view>
+
+    <view class="dash-status-row">
+      <view class="dash-greeting-wrap">
+        <text class="dash-greeting">{{greeting}}</text>
+        <text class="dash-name">{{driverName}}</text>
+      </view>
+      <view class="head-right">
+        <!-- 城市选择器 -->
+        <view class="city-btn" bindtap="onSelectCity">
+          <text class="city-name">{{currentCity.name}}</text>
+          <text class="city-arrow">▾</text>
+        </view>
+        <!-- 在线开关（MD3 Switch 风格） -->
+        <view class="online-toggle-wrap" bindtap="toggleOnline">
+          <text class="toggle-label {{onlineStatus === 'online' ? 'is-on' : ''}}">{{onlineStatus === 'online' ? '在线接单' : '休息中'}}</text>
+          <view class="toggle-sw {{onlineStatus === 'online' ? 'is-on' : ''}}"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 统计行（MD3 Elevated 卡片） -->
+    <view class="stats-row">
+      <view class="stat-cell">
+        <text class="s-val num">{{onlineHours}}</text>
+        <text class="s-lbl">在线时长(h)</text>
+      </view>
+      <view class="stat-cell">
+        <text class="s-val num">{{todayOrders}}</text>
+        <text class="s-lbl">今日完成</text>
+      </view>
+      <view class="stat-cell">
+        <text class="s-val accent num">¥{{todayIncome}}</text>
+        <text class="s-lbl">今日收入</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 内容区 -->
+  <scroll-view scroll-y class="page-scroll dash-sheet">
+    <view class="sheet-content">
+      <!-- 当前订单卡片（高优先级） -->
+      <view class="card order-card" wx:if="{{currentOrder}}">
+        <view class="oc-head">
+          <view class="oc-title-wrap">
+            <view class="oc-pulse"></view>
+            <text class="oc-title">当前订单</text>
+          </view>
+          <text class="status-tag {{currentOrder.statusTagClass}}">{{currentOrder.statusText}}</text>
+        </view>
+
+        <view class="addr-list">
+          <view class="addr-dots">
+            <view class="route-dot s"></view>
+            <view class="route-line"></view>
+            <view class="route-dot e"></view>
+          </view>
+          <view class="addr-texts">
+            <view class="addr-block">
+              <text class="addr-tag">装货点</text>
+              <text class="addr-text">{{currentOrder.fromAddress}}</text>
+            </view>
+            <view class="addr-block">
+              <text class="addr-tag">卸货点</text>
+              <text class="addr-text">{{currentOrder.toAddress}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="oc-meta">
+          <text class="oc-price num">¥{{currentOrder.price}}</text>
+          <text class="oc-meta-divider">·</text>
+          <text class="oc-distance">{{currentOrder.distanceText}}</text>
+        </view>
+
+        <view class="oc-footer">
+          <button class="btn-outline oc-btn" bindtap="onNav">导航</button>
+          <button class="btn-outline oc-btn" bindtap="onContact">联系货主</button>
+          <button class="btn-outline oc-btn accent" bindtap="onExecute">执行打卡</button>
+        </view>
+
+        <view class="oc-cancel-row" wx:if="{{currentOrder.canCancel}}" bindtap="onCancelOrder">
+          <text class="oc-cancel-text">取消订单</text>
+        </view>
+      </view>
+
+      <!-- 无订单提示 -->
+      <view class="card no-order-card" wx:if="{{!currentOrder && onlineStatus === 'offline'}}">
+        <view class="empty-wrap">
+          <view class="empty-icon-wrap">
+            <view class="empty-moon"></view>
+          </view>
+          <text class="empty-title">当前休息中</text>
+          <text class="empty-desc">开启在线接单后可接收订单</text>
+          <button class="btn btn-primary" style="margin-top: 32rpx; width: 360rpx;" bindtap="toggleOnline">开启接单</button>
+        </view>
+      </view>
+
+      <!-- 无订单但在线 -->
+      <view class="card no-order-card" wx:if="{{!currentOrder && onlineStatus === 'online'}}">
+        <view class="empty-wrap">
+          <view class="empty-icon-wrap online">
+            <view class="empty-radar"></view>
+          </view>
+          <text class="empty-title">等待系统派单中</text>
+          <text class="empty-desc">去货源大厅也可主动抢单</text>
+          <button class="btn btn-grab" style="margin-top: 32rpx; width: 360rpx;" bindtap="goToPool">去货源大厅抢单</button>
+        </view>
+      </view>
+    </view>
+
+    <view class="safe-bottom"></view>
+  </scroll-view>
+</view>

@@ -1,0 +1,7 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "工作台",
+  "usingComponents": {
+    "custom-navbar": "/components/custom-navbar/index"
+  }
+}

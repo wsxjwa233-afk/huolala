@@ -1,0 +1,168 @@
+/* pages/chat/chat.wxss — MD3 司机聊天 */
+.chat-page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--md-surface);
+}
+
+/* ========== 导航栏呼叫按钮 ========== */
+.nav-call {
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--md-primary-container);
+  transition: transform var(--duration-1) var(--ease-standard);
+}
+
+.nav-call:active {
+  transform: scale(0.9);
+}
+
+.nav-call image {
+  width: 36rpx;
+  height: 36rpx;
+}
+
+/* ========== 消息列表 ========== */
+.chat-list {
+  flex: 1;
+  padding: 24rpx;
+  box-sizing: border-box;
+}
+
+.chat-tip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  padding: 16rpx 24rpx;
+  margin-bottom: 32rpx;
+  background: var(--md-surface-container-low);
+  border-radius: var(--radius-full);
+}
+
+.chat-tip-ico {
+  width: 32rpx;
+  height: 32rpx;
+  opacity: 0.6;
+}
+
+.chat-tip text {
+  font-size: 22rpx;
+  color: var(--md-on-surface-variant);
+}
+
+.msg-row {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 28rpx;
+}
+
+.msg-row.is-mine {
+  align-items: flex-end;
+}
+
+.msg-row.is-theirs {
+  align-items: flex-start;
+}
+
+.msg-bubble {
+  max-width: 70%;
+  padding: 22rpx 28rpx;
+  border-radius: var(--radius-lg);
+  font-size: 28rpx;
+  line-height: 1.55;
+  box-shadow: var(--shadow-1);
+  word-break: break-all;
+}
+
+.is-mine .msg-bubble {
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  border-top-right-radius: var(--radius-xs);
+}
+
+.is-theirs .msg-bubble {
+  background: var(--md-surface-container-lowest);
+  color: var(--md-on-surface);
+  border-top-left-radius: var(--radius-xs);
+}
+
+.msg-time {
+  font-size: 20rpx;
+  color: var(--md-on-surface-variant);
+  margin-top: 8rpx;
+  opacity: 0.8;
+}
+
+.empty-tip {
+  text-align: center;
+  color: var(--md-on-surface-variant);
+  font-size: 26rpx;
+  padding: 80rpx 0;
+}
+
+/* ========== 输入栏 ========== */
+.chat-input-bar {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 20rpx 24rpx calc(20rpx + env(safe-area-inset-bottom, 0px));
+  background: var(--md-surface-container-lowest);
+  box-shadow: 0 -4rpx 24rpx rgba(33, 26, 22, 0.08);
+}
+
+.chat-input-wrap {
+  flex: 1;
+  height: 88rpx;
+  background: var(--md-surface-container-high);
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  padding: 0 32rpx;
+}
+
+.chat-input {
+  flex: 1;
+  height: 88rpx;
+  font-size: 28rpx;
+  color: var(--md-on-surface);
+  min-width: 0;
+}
+
+.chat-placeholder {
+  color: var(--md-on-surface-variant);
+  opacity: 0.6;
+}
+
+.send-btn {
+  flex-shrink: 0;
+  height: 88rpx;
+  padding: 0 44rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-2);
+  transition: all var(--duration-2) var(--ease-emphasized);
+}
+
+.send-btn:active {
+  transform: scale(0.94);
+  filter: brightness(0.88);
+}
+
+.send-btn.is-disabled {
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface-variant);
+  box-shadow: none;
+  opacity: 0.8;
+}

@@ -1,0 +1,43 @@
+<!-- pages/chat/chat.wxml — MD3 司机聊天 -->
+<view class="chat-page">
+  <!-- 自定义导航栏 -->
+  <custom-navbar title="联系货主" show-back mode="solid">
+    <view slot="right" class="nav-call" bindtap="onCallUser">
+      <image src="/assets/icons/phone-blue.png" mode="aspectFit"></image>
+    </view>
+  </custom-navbar>
+
+  <scroll-view scroll-y class="chat-list" scroll-into-view="msg-bottom" scroll-with-animation>
+    <view class="msg-list">
+      <view class="chat-tip">
+        <image src="/assets/images/icon-pool.png" class="chat-tip-ico" mode="aspectFit" />
+        <text>与货主的对话将受到隐私保护</text>
+      </view>
+      <block wx:for="{{messageList}}" wx:key="id">
+        <view class="msg-row {{item.type === 'driver' ? 'is-mine' : 'is-theirs'}}">
+          <view class="msg-bubble">{{item.content}}</view>
+          <text class="msg-time">{{item.time}}</text>
+        </view>
+      </block>
+      <view id="msg-bottom"></view>
+    </view>
+    <view wx:if="{{!loading && messageList.length === 0}}" class="empty-tip">
+      <text>暂无消息，打个招呼吧</text>
+    </view>
+  </scroll-view>
+
+  <view class="chat-input-bar">
+    <view class="chat-input-wrap">
+      <input
+        class="chat-input"
+        placeholder="请输入消息..."
+        placeholder-class="chat-placeholder"
+        value="{{inputText}}"
+        bindinput="onInput"
+        confirm-type="send"
+        bindconfirm="onSend"
+      />
+    </view>
+    <view class="send-btn {{!inputText.trim() ? 'is-disabled' : ''}}" bindtap="onSend">发送</view>
+  </view>
+</view>

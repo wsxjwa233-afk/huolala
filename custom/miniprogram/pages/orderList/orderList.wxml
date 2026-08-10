@@ -1,0 +1,124 @@
+<!-- pages/orderList/orderList.wxml — MD3 订单列表 -->
+<view class="order-list-page">
+  <!-- Tab 切换（MD3 Segmented） -->
+  <view class="tabs-wrap">
+    <view class="tabs">
+      <view
+        wx:for="{{tabs}}"
+        wx:key="key"
+        class="tab-item {{currentTab === item.key ? 'active' : ''}}"
+        bindtap="onTabChange"
+        data-key="{{item.key}}"
+      >
+        {{item.text}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 订单列表 -->
+  <scroll-view
+    scroll-y
+    class="order-list"
+    style="height: calc(100vh - 128rpx);"
+    enable-back-to-top
+    scroll-top="{{scrollTop}}"
+    bindscroll="onScroll"
+  >
+    <!-- 空状态 -->
+    <view class="md-empty" wx:if="{{orderList.length === 0}}">
+      <view class="md-empty-icon">
+        <image src="/assets/icons/package.png" mode="aspectFit"></image>
+      </view>
+      <view class="md-empty-title">暂无订单</view>
+      <view class="md-empty-desc">新订单会在这里展示，快去下一单吧</view>
+      <button class="md-btn md-btn--filled" style="width: 320rpx; margin-top: 40rpx;" bindtap="goToHome">
+        立即下单
+      </button>
+    </view>
+
+    <!-- 订单卡片 -->
+    <view
+      wx:for="{{orderList}}"
+      wx:key="id"
+      class="order-card"
+    >
+      <view class="order-header" bindtap="goToDetail" data-order="{{item}}" hover-class="card-hover">
+        <view class="header-left">
+          <text class="order-no">{{item.orderNo}}</text>
+          <text class="order-service">{{item.serviceTypeText}} · {{item.vehicleName}}</text>
+        </view>
+        <view class="md-tag tag-{{item.status}}">{{item.statusText}}</view>
+      </view>
+
+      <view class="route" bindtap="goToDetail" data-order="{{item}}" hover-class="card-hover">
+        <view class="route-points">
+          <view class="route-dot from">
+            <view class="dot-core"></view>
+          </view>
+          <view class="route-line"></view>
+          <view class="route-dot to">
+            <view class="dot-core"></view>
+          </view>
+        </view>
+        <view class="route-text">
+          <text class="from-text">{{item.fromAddress.name}}</text>
+          <text class="to-text">{{item.toAddress.name}}</text>
+        </view>
+        <view class="route-arrow">
+          <image src="/assets/icons/arrow-right.png" mode="aspectFit"></image>
+        </view>
+      </view>
+
+      <!-- 司机信息 -->
+      <view class="driver-info" wx:if="{{item.driverName}}">
+        <view class="driver-avatar">{{item.driverInitial}}</view>
+        <view class="driver-detail">
+          <text class="driver-name">{{item.driverName}}</text>
+          <text class="driver-phone">{{item.driverPhone}}</text>
+        </view>
+        <view class="contact-btn" bindtap="onContact" data-phone="{{item.driverPhone}}" hover-class="contact-hover">
+          <image src="/assets/icons/phone-blue.png" mode="aspectFit"></image>
+        </view>
+      </view>
+
+      <!-- 价格栏（卡片下半部） -->
+      <view class="order-footer">
+        <text class="order-time">{{item.createTime}}</text>
+        <view class="order-price-wrap">
+          <text class="price-rmb">¥</text>
+          <text class="order-price">{{item.pricing.total}}</text>
+        </view>
+      </view>
+
+      <!-- 操作按钮：待支付仅可取消/去支付，不可查看进度 -->
+      <view class="order-actions" wx:if="{{item.status === 'pending'}}">
+        <view class="action-btn outline" catchtap="onCancelOrder" data-order="{{item}}">取消订单</view>
+        <view class="action-btn primary" catchtap="goToPay" data-order="{{item}}">去支付</view>
+      </view>
+
+      <view class="order-actions" wx:if="{{item.status === 'matching'}}">
+        <view class="action-btn outline" catchtap="onCancelOrder" data-order="{{item}}">取消订单</view>
+        <view class="action-btn primary" catchtap="goToTracking" data-order="{{item}}">查看进度</view>
+      </view>
+
+      <view class="order-actions" wx:if="{{item.status === 'accepted' || item.status === 'arriving' || item.status === 'loading' || item.status === 'transporting'}}">
+        <view class="action-btn primary" catchtap="goToTracking" data-order="{{item}}">查看进度</view>
+      </view>
+
+      <view class="order-actions" wx:if="{{item.status === 'completed'}}">
+        <view class="action-btn outline" catchtap="onRateOrder" data-order="{{item}}">去评价</view>
+        <view class="action-btn danger" catchtap="onDeleteOrder" data-order="{{item}}">删除</view>
+        <view class="action-btn primary" catchtap="goToHome">再次下单</view>
+      </view>
+
+      <!-- 已取消状态：删除 -->
+      <view class="order-actions" wx:if="{{item.status === 'cancelled'}}">
+        <text class="cancelled-text">订单已取消</text>
+        <view class="action-btn danger" catchtap="onDeleteOrder" data-order="{{item}}">删除</view>
+      </view>
+    </view>
+
+    <!-- 安全区占位 -->
+    <view class="safe-bottom"></view>
+  </scroll-view>
+</view>

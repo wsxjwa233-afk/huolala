@@ -1,0 +1,92 @@
+<!-- pages/profile/profile.wxml — MD3 个人中心 -->
+<view class="profile-page">
+  <!-- 用户 Hero 卡 -->
+  <view class="user-hero">
+    <view class="hero-ring ring-1"></view>
+    <view class="hero-ring ring-2"></view>
+    <view class="hero-grid"></view>
+    <view class="user-info">
+      <view class="avatar">{{avatarText}}</view>
+      <view class="user-detail">
+        <view class="user-name">{{userName}}</view>
+        <view class="user-phone">{{phone}}</view>
+        <view class="user-tag">
+          <view class="user-tag-dot"></view>
+          <text>已实名认证</text>
+        </view>
+      </view>
+      <view class="edit-btn" bindtap="onEditProfile" hover-class="edit-hover">
+        <image src="/assets/icons/edit.png" mode="aspectFit"></image>
+        <text>编辑</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快捷入口 -->
+  <view class="quick-grid">
+    <view class="quick-item" bindtap="onNavigate" data-url="/pages/orderList/orderList">
+      <view class="quick-ico ico-order">
+        <image src="/assets/icons/order.png" mode="aspectFit"></image>
+      </view>
+      <text>我的订单</text>
+    </view>
+    <view class="quick-item" bindtap="onNavigate" data-url="/pages/coupon/coupon">
+      <view class="quick-ico ico-coupon">
+        <image src="/assets/icons/coupon.png" mode="aspectFit"></image>
+      </view>
+      <text>优惠券</text>
+    </view>
+    <view class="quick-item" bindtap="onNavigate" data-url="/pages/address/address">
+      <view class="quick-ico ico-addr">
+        <image src="/assets/icons/location.png" mode="aspectFit"></image>
+      </view>
+      <text>常用地址</text>
+    </view>
+    <view class="quick-item" bindtap="onCallService">
+      <view class="quick-ico ico-svc">
+        <image src="/assets/icons/headset.png" mode="aspectFit"></image>
+      </view>
+      <text>客服中心</text>
+    </view>
+  </view>
+
+  <!-- 功能列表 -->
+  <view class="func-section">
+    <view class="section-label">更多服务</view>
+    <view class="func-group">
+      <view class="func-item" bindtap="onCallService" hover-class="func-hover">
+        <view class="func-icon-wrapper wrap-orange">
+          <image class="func-icon-img" src="/assets/icons/headset.png" mode="aspectFit"></image>
+        </view>
+        <text class="func-text">客服中心</text>
+        <view class="func-extra">7×24 小时在线</view>
+        <text class="func-phone">10103636</text>
+        <text class="func-arrow">›</text>
+      </view>
+      <view class="func-item" bindtap="onNavigate" data-url="/pages/profile/help" hover-class="func-hover">
+        <view class="func-icon-wrapper wrap-green">
+          <image class="func-icon-img" src="/assets/icons/help.png" mode="aspectFit"></image>
+        </view>
+        <text class="func-text">帮助与反馈</text>
+        <view class="func-extra">常见问题解答</view>
+        <text class="func-arrow">›</text>
+      </view>
+      <view class="func-item" bindtap="onNavigate" data-url="/pages/profile/settings" hover-class="func-hover">
+        <view class="func-icon-wrapper wrap-gray">
+          <image class="func-icon-img" src="/assets/icons/setting.png" mode="aspectFit"></image>
+        </view>
+        <text class="func-text">设置</text>
+        <view class="func-extra">通知与隐私</view>
+        <text class="func-arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 退出登录 -->
+  <view class="logout-section">
+    <view class="logout-btn" bindtap="onLogout" hover-class="logout-hover">退出登录</view>
+  </view>
+
+  <!-- 安全区占位 -->
+  <view class="safe-bottom"></view>
+</view>

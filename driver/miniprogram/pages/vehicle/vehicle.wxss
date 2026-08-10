@@ -1,0 +1,224 @@
+/* pages/vehicle/vehicle.wxss — MD3 司机车辆管理 */
+.vehicle-page {
+  min-height: 100vh;
+  background: var(--md-surface);
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+/* ========== 当前车辆卡片 ========== */
+.vehicle-current {
+  background: var(--md-surface-container-lowest);
+  border-radius: var(--radius-lg);
+  padding: 28rpx;
+  box-shadow: var(--shadow-2);
+  margin: 24rpx 28rpx 0;
+}
+
+.vc-title-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24rpx;
+}
+
+.vc-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--md-on-surface);
+}
+
+.vc-badge {
+  font-size: 22rpx;
+  font-weight: 600;
+  padding: 6rpx 20rpx;
+  border-radius: var(--radius-full);
+  background: var(--md-success-container);
+  color: var(--md-on-success-container);
+}
+
+.vc-badge--empty {
+  background: var(--md-warning-container);
+  color: var(--md-on-warning-container);
+}
+
+.vc-plate-row {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  padding: 24rpx;
+  background: var(--md-surface-container-low);
+  border-radius: var(--radius-md);
+  margin-bottom: 28rpx;
+}
+
+.plate-box {
+  width: 200rpx;
+  height: 72rpx;
+  border-radius: var(--radius-sm);
+  background: var(--md-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.plate-text {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #FFFFFF;
+  letter-spacing: 0.06em;
+}
+
+.vc-type-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  min-width: 0;
+}
+
+.vc-type-name {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--md-on-surface);
+}
+
+.vc-type-desc {
+  font-size: 22rpx;
+  color: var(--md-on-surface-variant);
+}
+
+/* 表单字段（复用登录页风格） */
+.field {
+  margin-bottom: 8rpx;
+}
+
+.field-label {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--md-on-surface-variant);
+  margin-bottom: 12rpx;
+}
+
+.md-input {
+  display: flex;
+  align-items: center;
+  height: 96rpx;
+  padding: 0 28rpx;
+  border-radius: var(--radius-md);
+  background: var(--md-surface-container-lowest);
+  border: 2rpx solid var(--md-outline-variant);
+  transition: border-color 0.2s ease;
+}
+
+.md-input.is-focus {
+  border-color: var(--md-primary);
+}
+
+.md-input input {
+  flex: 1;
+  font-size: 30rpx;
+  color: var(--md-on-surface);
+}
+
+.input-placeholder {
+  color: var(--md-outline);
+  font-size: 30rpx;
+}
+
+/* ========== 车型列表 ========== */
+.menu-group {
+  padding: 0 28rpx;
+}
+
+.menu-group-title {
+  font-size: 24rpx;
+  color: var(--md-on-surface-variant);
+  font-weight: 700;
+  margin: 32rpx 0 16rpx;
+  letter-spacing: 0.08em;
+  padding-left: 8rpx;
+}
+
+.vehicle-list {
+  background: var(--md-surface-container-lowest);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-2);
+}
+
+.vehicle-item {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 26rpx 28rpx;
+  border-bottom: 1rpx solid var(--md-outline-variant);
+  transition: background var(--duration-1) var(--ease-standard);
+}
+
+.vehicle-item:last-child {
+  border-bottom: none;
+}
+
+.vehicle-item:active {
+  background: var(--md-surface-container);
+}
+
+.vehicle-item.is-selected {
+  background: var(--md-primary-container);
+}
+
+.vi-check {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  border: 2rpx solid var(--md-outline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.vehicle-item.is-selected .vi-check {
+  background: var(--md-primary);
+  border-color: var(--md-primary);
+}
+
+.vi-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  min-width: 0;
+}
+
+.vi-name {
+  font-size: 29rpx;
+  font-weight: 600;
+  color: var(--md-on-surface);
+}
+
+.vi-desc {
+  font-size: 22rpx;
+  color: var(--md-on-surface-variant);
+}
+
+.vi-price {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: var(--md-primary);
+  flex-shrink: 0;
+}
+
+/* ========== 保存 ========== */
+.save-wrap {
+  padding: 48rpx 28rpx 0;
+}
+
+.safe-bottom {
+  height: calc(156rpx + env(safe-area-inset-bottom));
+}

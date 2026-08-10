@@ -1,0 +1,49 @@
+/* iconfont.wxss - 图标字体配置
+
+   注意：图标资源需要用户手动下载后放置到 assets/icons/ 目录
+   禁止 AI 自行生成图标或 emoji 替代方案
+
+   使用方式：
+   1. 用户下载图标 PNG 文件到 assets/icons/ 目录
+   2. 在 WXML 中使用 <image src="/assets/icons/xxx.png">
+   3. 图标由用户根据设计规范选择，AI 不推荐样式
+*/
+
+/* 图标颜色辅助类 */
+.icon-primary { color: var(--accent); }
+.icon-success { color: var(--success); }
+.icon-warning { color: var(--warn); }
+.icon-danger { color: var(--danger); }
+.icon-muted { color: var(--meta); }
+.icon-inherit { color: inherit; }
+
+/* 图标大小 */
+.icon-sm { font-size: 12px; }
+.icon-md { font-size: 16px; }
+.icon-lg { font-size: 20px; }
+.icon-xl { font-size: 24px; }
+.icon-2xl { font-size: 32px; }
+.icon-3xl { font-size: 48px; }
+
+/* 图标容器 */
+.icon-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--input-bg);
+}
+
+.icon-box-sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.icon-box-lg {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+}

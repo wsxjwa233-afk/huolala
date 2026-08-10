@@ -1,0 +1,52 @@
+<!-- pages/income/index.wxml — MD3 收入明细 -->
+<view class="driver-page income-page">
+  <!-- 自定义导航栏（渐变模式） -->
+  <custom-navbar title="收入明细" show-back mode="gradient" text-color="light"></custom-navbar>
+
+  <scroll-view scroll-y class="page-scroll">
+    <!-- 汇总卡片 -->
+    <view class="income-summary">
+      <view class="sum-ring ring-1"></view>
+      <view class="sum-ring ring-2"></view>
+      <view class="is-col">
+        <text class="is-val in num">¥{{monthIncome}}</text>
+        <text class="is-lbl">本月收入</text>
+      </view>
+      <view class="is-col">
+        <text class="is-val num">¥{{todayIncome}}</text>
+        <text class="is-lbl">今日收入</text>
+      </view>
+      <view class="is-col">
+        <text class="is-val out num">¥{{todayExpense}}</text>
+        <text class="is-lbl">今日支出</text>
+      </view>
+    </view>
+
+    <!-- 明细列表 -->
+    <view class="list-title">收支明细</view>
+    <view class="income-list">
+      <view
+        wx:for="{{records}}"
+        wx:key="id"
+        class="income-item"
+      >
+        <view class="ii-ico ico-{{item.type}}">
+          <image wx:if="{{item.type === 'plus'}}" src="/assets/images/icon-income.png" mode="aspectFit"></image>
+          <image wx:else src="/assets/images/icon-pool.png" mode="aspectFit"></image>
+        </view>
+        <view class="ii-left">
+          <text class="ii-title">{{item.title}}</text>
+          <text class="ii-sub">{{item.sub}}</text>
+        </view>
+        <text class="ii-amt {{item.type}} num">{{item.amountText}}</text>
+      </view>
+
+      <view wx:if="{{!loading && records.length === 0}}" class="income-empty">
+        <text class="income-empty-title">暂无收入记录</text>
+        <text class="income-empty-desc">完成订单后，收入明细将显示在这里</text>
+      </view>
+    </view>
+
+    <view class="safe-bottom"></view>
+  </scroll-view>
+</view>

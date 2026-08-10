@@ -1,0 +1,60 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/workbench/workbench",
+    "pages/orderPool/orderPool",
+    "pages/orderExecute/orderExecute",
+    "pages/chat/chat",
+    "pages/messages/messages",
+    "pages/profile/profile",
+    "pages/vehicle/vehicle",
+    "pages/income/index"
+  ],
+  "window": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "货拉拉司机版",
+    "navigationBarBackgroundColor": "#FF6600",
+    "backgroundColor": "#F9FAFB",
+    "enablePullDownRefresh": false
+  },
+  "tabBar": {
+    "color": "#9CA3AF",
+    "selectedColor": "#E45200",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/workbench/workbench",
+        "text": "工作台",
+        "iconPath": "assets/tab/workbench.png",
+        "selectedIconPath": "assets/tab/workbench-active.png"
+      },
+      {
+        "pagePath": "pages/orderPool/orderPool",
+        "text": "货源大厅",
+        "iconPath": "assets/tab/pool.png",
+        "selectedIconPath": "assets/tab/pool-active.png"
+      },
+      {
+        "pagePath": "pages/messages/messages",
+        "text": "消息",
+        "iconPath": "assets/tab/messages.png",
+        "selectedIconPath": "assets/tab/messages-active.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的",
+        "iconPath": "assets/tab/profile.png",
+        "selectedIconPath": "assets/tab/profile-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents",
+  "permission": {
+    "scope.userLocation": {
+      "desc": "您的位置信息将用于接单和导航"
+    }
+  }
+}

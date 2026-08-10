@@ -1,0 +1,7 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "编辑地址",
+  "usingComponents": {
+    "custom-navbar": "/components/custom-navbar/index"
+  }
+}

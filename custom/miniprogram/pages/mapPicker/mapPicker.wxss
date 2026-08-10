@@ -1,0 +1,384 @@
+/* pages/mapPicker/mapPicker.wxss — MD3 地图选点 */
+.map-picker-page {
+  min-height: 100vh;
+  background: var(--md-surface);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ========== 搜索栏（浮于地图上） ========== */
+.search-bar {
+  position: fixed;
+  top: calc(88rpx + env(safe-area-inset-top, 0px));
+  left: 24rpx;
+  right: 24rpx;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 8rpx;
+  background: var(--md-surface-container-lowest);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-3);
+}
+
+.search-input-wrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  height: 76rpx;
+  padding: 0 28rpx;
+  background: var(--md-surface-container-high);
+  border-radius: var(--radius-full);
+  min-width: 0;
+}
+
+.search-icon {
+  width: 32rpx;
+  height: 32rpx;
+  margin-right: 14rpx;
+  opacity: 0.5;
+  flex-shrink: 0;
+}
+
+.search-input {
+  flex: 1;
+  height: 76rpx;
+  font-size: 28rpx;
+  color: var(--md-on-surface);
+  min-width: 0;
+}
+
+.search-placeholder {
+  color: var(--md-on-surface-variant);
+  opacity: 0.6;
+}
+
+.clear-icon {
+  width: 32rpx;
+  height: 32rpx;
+  opacity: 0.5;
+  flex-shrink: 0;
+}
+
+.search-btn {
+  height: 76rpx;
+  padding: 0 32rpx;
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  font-size: 27rpx;
+  font-weight: 600;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all var(--duration-1) var(--ease-standard);
+}
+
+.search-btn:active {
+  filter: brightness(0.88);
+  transform: scale(0.96);
+}
+
+/* ========== 建议下拉 ========== */
+.suggestions-panel {
+  position: fixed;
+  top: calc(180rpx + env(safe-area-inset-top, 0px));
+  left: 24rpx;
+  right: 24rpx;
+  z-index: 99;
+  background: var(--md-surface-container-lowest);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-3);
+  overflow: hidden;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.suggestion-section {
+  padding: 8rpx 0;
+}
+
+.section-header {
+  padding: 24rpx 28rpx 8rpx;
+}
+
+.section-title {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: var(--md-on-surface-variant);
+  letter-spacing: 0.06em;
+}
+
+.suggestion-item {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 24rpx 28rpx;
+  transition: background var(--duration-1) var(--ease-standard);
+}
+
+.suggestion-item:active {
+  background: var(--md-surface-container);
+}
+
+.suggestion-icon {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: var(--radius-sm);
+  background: var(--md-surface-container-high);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.suggestion-icon image {
+  width: 34rpx;
+  height: 34rpx;
+  opacity: 0.6;
+}
+
+.suggestion-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.suggestion-name {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: var(--md-on-surface);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.suggestion-address {
+  font-size: 23rpx;
+  color: var(--md-on-surface-variant);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.suggestion-tag {
+  flex-shrink: 0;
+}
+
+/* ========== 搜索结果 ========== */
+.search-results {
+  position: fixed;
+  top: calc(180rpx + env(safe-area-inset-top, 0px));
+  left: 24rpx;
+  right: 24rpx;
+  z-index: 99;
+  background: var(--md-surface-container-lowest);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-3);
+  overflow: hidden;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.search-item {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 24rpx 28rpx;
+  border-bottom: 1rpx solid var(--md-outline-variant);
+  transition: background var(--duration-1) var(--ease-standard);
+}
+
+.search-item:last-child {
+  border-bottom: none;
+}
+
+.search-item:active {
+  background: var(--md-primary-container);
+}
+
+.item-icon {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: var(--radius-sm);
+  background: var(--md-primary-container);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.item-icon image {
+  width: 34rpx;
+  height: 34rpx;
+}
+
+.item-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.item-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--md-on-surface);
+}
+
+.item-address {
+  font-size: 23rpx;
+  color: var(--md-on-surface-variant);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item-arrow {
+  width: 32rpx;
+  height: 32rpx;
+  opacity: 0.35;
+}
+
+.item-arrow image {
+  width: 100%;
+  height: 100%;
+}
+
+/* ========== 地图 ========== */
+.map-container {
+  flex: 1;
+  width: 100%;
+}
+
+/* ========== 定位按钮 ========== */
+.locate-btn {
+  position: fixed;
+  right: 28rpx;
+  bottom: calc(340rpx + env(safe-area-inset-bottom, 0px));
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 50%;
+  background: var(--md-surface-container-lowest);
+  box-shadow: var(--shadow-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+}
+
+.locate-btn image {
+  width: 44rpx;
+  height: 44rpx;
+}
+
+/* ========== 底部信息 ========== */
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  background: var(--md-surface-container-lowest);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding: 28rpx 28rpx calc(24rpx + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -8rpx 32rpx rgba(25, 27, 32, 0.12);
+}
+
+.location-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 20rpx;
+  margin-bottom: 24rpx;
+}
+
+.info-pin {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: var(--radius-sm);
+  background: var(--md-primary-container);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.info-pin image {
+  width: 40rpx;
+  height: 40rpx;
+}
+
+.info-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  padding-top: 4rpx;
+}
+
+.info-name {
+  font-size: 29rpx;
+  font-weight: 700;
+  color: var(--md-on-surface);
+}
+
+.info-address {
+  font-size: 23rpx;
+  color: var(--md-on-surface-variant);
+  line-height: 1.5;
+}
+
+.action-bar {
+  display: flex;
+  gap: 20rpx;
+}
+
+.btn-cancel {
+  flex: 1;
+  height: 92rpx;
+  border-radius: var(--radius-full);
+  background: var(--md-surface-container-low);
+  color: var(--md-on-surface-variant);
+  font-size: 29rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-cancel::after {
+  border: none;
+}
+
+.btn-cancel:active {
+  background: var(--md-surface-container-high);
+}
+
+.btn-confirm {
+  flex: 1.5;
+  height: 92rpx;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, #1A5ECB 0%, #2563EB 100%);
+  color: var(--md-on-primary);
+  font-size: 29rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-brand);
+}
+
+.btn-confirm::after {
+  border: none;
+}
+
+.btn-confirm:active {
+  transform: scale(0.97);
+  filter: brightness(0.9);
+}

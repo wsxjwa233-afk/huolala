@@ -1,0 +1,8 @@
+{
+    "navigationStyle":  "custom",
+    "navigationBarTitleText":  "货源大厅",
+    "usingComponents":  {
+                            "custom-navbar":  "/components/custom-navbar/index"
+                        },
+    "enablePullDownRefresh":  true
+}

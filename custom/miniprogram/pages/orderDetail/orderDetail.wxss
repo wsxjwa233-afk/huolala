@@ -1,0 +1,448 @@
+/* pages/orderDetail/orderDetail.wxss — MD3 订单详情 */
+.order-detail-page {
+  min-height: 100vh;
+  background: var(--md-surface);
+  padding-bottom: 160rpx;
+}
+
+.detail-scroll {
+  box-sizing: border-box;
+}
+
+/* ========== 状态栏（MD3 Primary Container 卡片） ========== */
+.status-bar {
+  position: relative;
+  margin: 24rpx 28rpx 0;
+  background: linear-gradient(160deg, #1A5ECB 0%, #2563EB 60%, #3B82F6 100%);
+  border-radius: var(--radius-xl);
+  padding: 40rpx 32rpx;
+  color: var(--md-on-primary);
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  overflow: hidden;
+  box-shadow: var(--shadow-brand);
+}
+
+.status-ring {
+  position: absolute;
+  width: 280rpx;
+  height: 280rpx;
+  border-radius: 50%;
+  border: 2rpx solid rgba(255, 255, 255, 0.15);
+  right: -80rpx;
+  top: -100rpx;
+}
+
+.status-icon {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 2rpx solid rgba(255, 255, 255, 0.3);
+}
+
+.status-icon image {
+  width: 48rpx;
+  height: 48rpx;
+  filter: brightness(0) invert(1);
+}
+
+.status-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  position: relative;
+  z-index: 1;
+}
+
+.status-text {
+  font-size: 36rpx;
+  font-weight: 700;
+}
+
+.status-desc {
+  font-size: 25rpx;
+  opacity: 0.88;
+}
+
+/* ========== 司机信息 ========== */
+.driver-card {
+  background: var(--md-surface-container-lowest);
+  border-radius: var(--radius-lg);
+  padding: 28rpx;
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  margin: 24rpx 28rpx 0;
+  box-shadow: var(--shadow-2);
+}
+
+.driver-avatar {
+  width: 104rpx;
+  height: 104rpx;
+  border-radius: 50%;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.driver-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.driver-name {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--md-on-surface);
+  margin-bottom: 8rpx;
+}
+
+.driver-star {
+  color: var(--md-gold);
+  font-size: 24rpx;
+  margin-left: 8rpx;
+  font-weight: 600;
+}
+
+.driver-car {
+  font-size: 25rpx;
+  color: var(--md-on-surface-variant);
+}
+
+.driver-actions {
+  display: flex;
+  gap: 16rpx;
+}
+
+.action-btn {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 50%;
+  background: var(--md-surface-container-low);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  padding: 0;
+  transition: all var(--duration-1) var(--ease-standard);
+}
+
+.action-btn::after {
+  border: none;
+}
+
+.action-hover {
+  background: var(--md-primary);
+  transform: scale(0.92);
+}
+
+.action-btn image {
+  width: 44rpx;
+  height: 44rpx;
+  opacity: 0.8;
+}
+
+/* ========== 区块 ========== */
+.section {
+  padding: 0 28rpx;
+  margin-top: 32rpx;
+}
+
+.section-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: var(--md-on-surface);
+  margin-bottom: 16rpx;
+  padding: 0 0 0 8rpx;
+}
+
+/* ========== 路线卡片 ========== */
+.route-card {
+  background: var(--md-surface-container-lowest);
+  border-radius: var(--radius-lg);
+  padding: 32rpx 28rpx;
+  box-shadow: var(--shadow-2);
+}
+
+.route-point {
+  display: flex;
+  gap: 20rpx;
+}
+
+.point-dot {
+  width: 24rpx;
+  height: 24rpx;
+  border-radius: 50%;
+  margin-top: 8rpx;
+  flex-shrink: 0;
+  border: 6rpx solid var(--md-surface-container-lowest);
+  box-shadow: 0 0 0 3rpx currentColor;
+}
+
+.route-point.from .point-dot {
+  color: var(--md-origin);
+  background: var(--md-origin);
+}
+
+.route-point.to .point-dot {
+  color: var(--md-dest);
+  background: var(--md-dest);
+}
+
+.point-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.point-label {
+  font-size: 23rpx;
+  color: var(--md-on-surface-variant);
+  margin-bottom: 6rpx;
+}
+
+.point-address {
+  font-size: 29rpx;
+  font-weight: 600;
+  color: var(--md-on-surface);
+  margin-bottom: 4rpx;
+}
+
+.point-detail {
+  font-size: 24rpx;
+  color: var(--md-on-surface-variant);
+}
+
+.route-line {
+  width: 3rpx;
+  height: 40rpx;
+  background: var(--md-outline-variant);
+  margin-left: 11rpx;
+  margin: 12rpx 0 12rpx 11rpx;
+}
+
+.map-btn {
+  width: 100%;
+  height: 80rpx;
+  margin-top: 20rpx;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  font-size: 28rpx;
+  font-weight: 600;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  transition: all var(--duration-1) var(--ease-standard);
+}
+
+.map-btn-hover {
+  filter: brightness(0.92);
+}
+
+.map-btn image {
+  width: 36rpx;
+  height: 36rpx;
+}
+
+/* ========== 信息卡片 ========== */
+.info-card {
+  background: var(--md-surface-container-lowest);
+  border-radius: var(--radius-lg);
+  padding: 0 28rpx;
+  box-shadow: var(--shadow-2);
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 26rpx 0;
+  border-bottom: 1rpx solid var(--md-outline-variant);
+}
+
+.info-row:last-child {
+  border-bottom: none;
+}
+
+.info-row.total {
+  border-top: 2rpx dashed var(--md-outline-variant);
+  margin-top: 8rpx;
+  padding-top: 26rpx;
+}
+
+.info-label {
+  font-size: 27rpx;
+  color: var(--md-on-surface-variant);
+  flex-shrink: 0;
+}
+
+.info-value {
+  font-size: 27rpx;
+  font-weight: 500;
+  color: var(--md-on-surface);
+  text-align: right;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.info-value .mono {
+  font-family: var(--font-mono);
+  font-size: 25rpx;
+}
+
+.copy-btn {
+  font-size: 23rpx;
+  color: var(--md-primary);
+  padding: 6rpx 16rpx;
+  background: var(--md-primary-container);
+  border-radius: var(--radius-full);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.price-wrap {
+  align-items: baseline;
+}
+
+.price-rmb {
+  font-size: 28rpx;
+  font-weight: 800;
+  color: var(--md-primary);
+  font-family: var(--font-mono);
+}
+
+.info-value.price {
+  font-size: 40rpx;
+  font-weight: 800;
+  color: var(--md-primary);
+  font-family: var(--font-mono);
+  letter-spacing: -0.02em;
+}
+
+/* ========== 评价区域 ========== */
+.evaluation-card {
+  padding: 28rpx;
+}
+
+.eval-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.eval-stars {
+  display: flex;
+  gap: 8rpx;
+}
+
+.eval-stars image {
+  width: 48rpx;
+  height: 48rpx;
+}
+
+.eval-score {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: var(--md-gold);
+  font-family: var(--font-mono);
+}
+
+.eval-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.eval-tag {
+  font-size: 23rpx;
+  color: var(--md-primary);
+  background: var(--md-primary-container);
+  padding: 8rpx 20rpx;
+  border-radius: var(--radius-full);
+}
+
+.eval-content {
+  font-size: 27rpx;
+  color: var(--md-on-surface);
+  line-height: 1.6;
+  margin-bottom: 16rpx;
+}
+
+.eval-images {
+  display: flex;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.eval-images image {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: var(--radius-sm);
+}
+
+.eval-time {
+  font-size: 22rpx;
+  color: var(--md-on-surface-variant);
+}
+
+.eval-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16rpx;
+  padding: 48rpx 0;
+}
+
+.eval-placeholder image {
+  width: 72rpx;
+  height: 72rpx;
+  opacity: 0.4;
+}
+
+.eval-placeholder text {
+  font-size: 25rpx;
+  color: var(--md-on-surface-variant);
+}
+
+/* ========== 底部操作 ========== */
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--md-surface-container-lowest);
+  padding: 24rpx 32rpx calc(24rpx + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: flex-end;
+  gap: 24rpx;
+  box-shadow: 0 -4rpx 24rpx rgba(25, 27, 32, 0.08);
+  z-index: 20;
+}
+
+.bottom-btn {
+  flex: 1;
+  max-width: 300rpx;
+  height: 92rpx;
+  padding: 0 32rpx;
+}
+
+.detail-safe-bottom {
+  height: calc(200rpx + env(safe-area-inset-bottom, 0px));
+}

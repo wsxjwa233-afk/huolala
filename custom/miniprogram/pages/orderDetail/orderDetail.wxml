@@ -1,0 +1,179 @@
+<!-- pages/orderDetail/orderDetail.wxml — MD3 订单详情 -->
+<view class="order-detail-page">
+  <!-- 自定义导航栏 -->
+  <custom-navbar title="订单详情" show-back mode="solid"></custom-navbar>
+
+  <scroll-view scroll-y class="detail-scroll" style="height: 100vh;">
+    <!-- 订单状态 -->
+    <view class="status-bar">
+      <view class="status-icon">
+        <image src="/assets/icons/check.png" mode="aspectFit"></image>
+      </view>
+      <view class="status-info">
+        <text class="status-text">{{statusText}}</text>
+        <text class="status-desc" wx:if="{{order.status === 'matching'}}">正在为您匹配附近的司机</text>
+        <text class="status-desc" wx:if="{{order.status === 'accepted'}}">司机已接单，正在前往装货地</text>
+        <text class="status-desc" wx:if="{{order.status === 'transporting'}}">货物运输中，请保持手机畅通</text>
+        <text class="status-desc" wx:if="{{order.status === 'completed'}}">感谢您的使用，欢迎再次下单</text>
+      </view>
+      <view class="status-ring"></view>
+    </view>
+
+    <!-- 司机信息 -->
+    <view class="driver-card" wx:if="{{driverInfo}}">
+      <view class="driver-avatar">{{driverInfo.avatarText || '司'}}</view>
+      <view class="driver-info">
+        <view class="driver-name">
+          {{driverInfo.name}}
+          <text class="driver-star">★ {{driverInfo.rating}}</text>
+        </view>
+        <view class="driver-car">{{driverInfo.carPlate}} · {{driverInfo.carType}}</view>
+      </view>
+      <view class="driver-actions">
+        <button class="action-btn" bindtap="onCallDriver" hover-class="action-hover">
+          <image src="/assets/icons/phone-blue.png" mode="aspectFit"></image>
+        </button>
+        <button class="action-btn" bindtap="onMessageDriver" hover-class="action-hover">
+          <image src="/assets/icons/message.png" mode="aspectFit"></image>
+        </button>
+      </view>
+    </view>
+
+    <!-- 路线信息 -->
+    <view class="section">
+      <view class="section-title">货物路线</view>
+      <view class="route-card">
+        <view class="route-point from">
+          <view class="point-dot"></view>
+          <view class="point-info">
+            <view class="point-label">装货地</view>
+            <view class="point-address">{{order.fromAddress.name}}</view>
+            <view class="point-detail">{{order.fromAddress.detail}}</view>
+          </view>
+        </view>
+        <view class="route-line"></view>
+        <view class="route-point to">
+          <view class="point-dot"></view>
+          <view class="point-info">
+            <view class="point-label">卸货地</view>
+            <view class="point-address">{{order.toAddress.name}}</view>
+            <view class="point-detail">{{order.toAddress.detail}}</view>
+          </view>
+        </view>
+      </view>
+      <view class="map-btn" bindtap="onViewMap" hover-class="map-btn-hover">
+        <image src="/assets/icons/location.png" mode="aspectFit"></image>
+        <text>查看地图</text>
+      </view>
+    </view>
+
+    <!-- 订单信息 -->
+    <view class="section">
+      <view class="section-title">订单信息</view>
+      <view class="info-card">
+        <view class="info-row">
+          <text class="info-label">订单编号</text>
+          <view class="info-value">
+            <text class="mono">{{order.orderNo}}</text>
+            <text class="copy-btn" bindtap="onCopyOrderNo">复制</text>
+          </view>
+        </view>
+        <view class="info-row">
+          <text class="info-label">服务类型</text>
+          <text class="info-value">{{order.serviceTypeText}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">用车时间</text>
+          <text class="info-value">{{order.bookTime}}</text>
+        </view>
+        <view class="info-row" wx:if="{{order.goodsRemark}}">
+          <text class="info-label">备注</text>
+          <text class="info-value">{{order.goodsRemark}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 费用明细 -->
+    <view class="section">
+      <view class="section-title">费用明细</view>
+      <view class="info-card">
+        <view class="info-row">
+          <text class="info-label">起步价</text>
+          <text class="info-value">¥{{order.pricing.start}}</text>
+        </view>
+        <view class="info-row" wx:if="{{order.pricing.mile > 0}}">
+          <text class="info-label">超里程费</text>
+          <text class="info-value">¥{{order.pricing.mile}}</text>
+        </view>
+        <view class="info-row" wx:if="{{order.pricing.extra > 0}}">
+          <text class="info-label">增值服务</text>
+          <text class="info-value">¥{{order.pricing.extra}}</text>
+        </view>
+        <view class="info-row total">
+          <text class="info-label">实付金额</text>
+          <view class="info-value price-wrap">
+            <text class="price-rmb">¥</text>
+            <text class="price">{{order.pricing.total}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 评价区域 -->
+    <view class="section" wx:if="{{order.status === 'completed'}}">
+      <!-- 已评价 -->
+      <view wx:if="{{order.isEvaluated}}">
+        <view class="section-title">服务评价</view>
+        <view class="info-card evaluation-card">
+          <view class="eval-header">
+            <view class="eval-stars">
+              <image
+                wx:for="{{5}}"
+                wx:key="index"
+                wx:for-item="star"
+                src="/assets/icons/star{{star < evaluation.ratings.overall ? '-active' : ''}}.png"
+                mode="aspectFit"
+              ></image>
+            </view>
+            <text class="eval-score">{{evaluation.ratings.overall}}.0</text>
+          </view>
+          <view class="eval-tags" wx:if="{{evaluation.tags.length > 0}}">
+            <text class="eval-tag" wx:for="{{evaluation.tags}}" wx:key="index">{{item}}</text>
+          </view>
+          <view class="eval-content" wx:if="{{evaluation.content}}">{{evaluation.content}}</view>
+          <view class="eval-images" wx:if="{{evaluation.images && evaluation.images.length > 0}}">
+            <image
+              wx:for="{{evaluation.images}}"
+              wx:key="index"
+              src="{{item}}"
+              mode="aspectFill"
+              bindtap="onPreviewEvalImage"
+            ></image>
+          </view>
+          <view class="eval-time">{{evaluation.formattedTime}}</view>
+        </view>
+      </view>
+
+      <!-- 未评价 -->
+      <view wx:else>
+        <view class="section-title">服务评价</view>
+        <view class="info-card eval-card">
+          <view class="eval-placeholder">
+            <image src="/assets/icons/star.png" mode="aspectFit"></image>
+            <text>完成评价可获得积分奖励</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="detail-safe-bottom"></view>
+  </scroll-view>
+
+  <!-- 底部操作 -->
+  <view class="bottom-bar">
+    <button class="md-btn md-btn--outlined bottom-btn" bindtap="onCancelOrder" wx:if="{{order.status === 'pending' || order.status === 'matching'}}">取消订单</button>
+    <button class="md-btn md-btn--filled bottom-btn" bindtap="onGoToEvaluate" wx:if="{{order.status === 'completed' && !order.isEvaluated}}">去评价</button>
+    <button class="md-btn md-btn--filled bottom-btn" bindtap="onRateOrder" wx:if="{{order.status === 'completed' && !order.isEvaluated}}">再次下单</button>
+    <button class="md-btn md-btn--outlined bottom-btn" bindtap="onRateOrder" wx:if="{{order.status === 'completed' && order.isEvaluated}}">再次下单</button>
+  </view>
+</view>

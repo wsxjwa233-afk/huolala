@@ -1,0 +1,7 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "订单跟踪",
+  "usingComponents": {
+    "custom-navbar": "/components/custom-navbar/index"
+  }
+}

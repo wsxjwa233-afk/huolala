@@ -1,0 +1,16 @@
+{
+  "name": "evaluation",
+  "version": "1.0.0",
+  "description": "评价云函数 - 处理用户对订单的评价",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "^2.6.3"
+  },
+  "keywords": [
+    "miniprogram",
+    "cloud",
+    "evaluation"
+  ],
+  "author": "",
+  "license": "MIT"
+}

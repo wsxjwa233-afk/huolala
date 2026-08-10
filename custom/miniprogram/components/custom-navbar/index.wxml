@@ -1,0 +1,19 @@
+<!-- components/custom-navbar/index.wxml -->
+<view class="nav-placeholder" style="height:{{totalHeight}}px;" wx:if="{{placeholder}}"></view>
+<view
+  class="nav-container mode-{{mode}} text-{{textColor}}"
+  style="padding-top:{{statusBarHeight}}px; height:{{totalHeight}}px;"
+>
+  <view class="nav-bar" style="height:{{navBarHeight}}px;">
+    <view class="nav-side nav-left">
+      <view class="nav-btn" wx:if="{{showBack}}" bindtap="onBack" hover-class="nav-btn-hover">
+        <image src="/assets/icons/back.png" mode="aspectFit"></image>
+      </view>
+      <slot name="left" wx:if="{{!showBack}}"></slot>
+    </view>
+    <view class="nav-title">{{title}}</view>
+    <view class="nav-side nav-right">
+      <slot name="right"></slot>
+    </view>
+  </view>
+</view>

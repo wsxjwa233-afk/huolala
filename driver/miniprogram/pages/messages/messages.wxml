@@ -1,0 +1,43 @@
+<!-- pages/messages/messages.wxml — MD3 司机消息 -->
+<view class="driver-page">
+  <!-- 沉浸式导航栏（渐变模式） -->
+  <custom-navbar title="消息" show-back="{{false}}" mode="gradient" text-color="light"></custom-navbar>
+
+  <scroll-view scroll-y class="page-scroll msg-list">
+    <view
+      wx:for="{{messages}}"
+      wx:key="id"
+      class="msg-item {{item.unread ? 'is-unread' : ''}}"
+      bindtap="onTapMessage"
+      data-msg="{{item}}"
+    >
+      <!-- 头像 -->
+      <view class="avatar-wrap {{item.avatarClass}}">{{item.avatarText}}</view>
+
+      <!-- 内容 -->
+      <view class="msg-content">
+        <view class="msg-title-row">
+          <text class="msg-sender">{{item.title}}</text>
+          <text wx:if="{{item.badge > 0}}" class="md-badge msg-badge">{{item.badge > 9 ? '9+' : item.badge}}</text>
+        </view>
+        <text class="msg-preview">{{item.preview}}</text>
+      </view>
+
+      <!-- 时间 -->
+      <view class="msg-meta">
+        <text class="msg-time">{{item.time}}</text>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view wx:if="{{messages.length === 0}}" class="md-empty">
+      <view class="md-empty-icon">
+        <image src="/assets/icons/msg.png" class="empty-img" mode="aspectFit" />
+      </view>
+      <text class="md-empty-title">暂无消息</text>
+      <text class="md-empty-desc">订单通知和平台公告将在此处显示</text>
+    </view>
+
+    <view class="safe-bottom"></view>
+  </scroll-view>
+</view>

@@ -1,0 +1,139 @@
+<!-- pages/mapPicker/mapPicker.wxml — MD3 地图选点 -->
+<view class="map-picker-page">
+  <!-- 沉浸式导航栏 -->
+  <custom-navbar title="选择位置" show-back mode="transparent" text-color="dark"></custom-navbar>
+
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <view class="search-input-wrapper">
+      <image class="search-icon" src="/assets/icons/search.png" mode="aspectFit"></image>
+      <input
+        class="search-input"
+        placeholder="搜索地址"
+        placeholder-class="search-placeholder"
+        value="{{keywords}}"
+        bindinput="onSearchInput"
+        bindfocus="onSearchFocus"
+        bindblur="onSearchBlur"
+        bindconfirm="onSearch"
+        confirm-type="search"
+      />
+      <image
+        wx:if="{{keywords}}"
+        class="clear-icon"
+        src="/assets/icons/close.png"
+        mode="aspectFit"
+        bindtap="onClearSearch"
+      />
+    </view>
+    <view class="search-btn" bindtap="onSearch">搜索</view>
+  </view>
+
+  <!-- 地址建议下拉列表 -->
+  <view class="suggestions-panel" wx:if="{{showSuggestions && suggestions.length > 0}}">
+    <view
+      class="suggestion-item"
+      wx:for="{{suggestions}}"
+      wx:key="key"
+      bindtap="onSelectSuggestion"
+      data-suggestion="{{item}}"
+    >
+      <view class="suggestion-icon">
+        <image wx:if="{{item.source === 'history'}}" src="/assets/icons/history.png" mode="aspectFit"></image>
+        <image wx:elif="{{item.source === 'hot'}}" src="/assets/icons/hot.png" mode="aspectFit"></image>
+        <image wx:else src="/assets/icons/location.png" mode="aspectFit"></image>
+      </view>
+      <view class="suggestion-info">
+        <text class="suggestion-name">{{item.name || item.address}}</text>
+        <text class="suggestion-address">{{item.address}}</text>
+      </view>
+      <view class="md-tag md-tag--neutral suggestion-tag" wx:if="{{item.source === 'history'}}">历史</view>
+      <view class="md-tag md-tag--warning suggestion-tag" wx:elif="{{item.source === 'hot'}}">热门</view>
+    </view>
+  </view>
+
+  <!-- 搜索历史和热门（无关键词时显示） -->
+  <view class="suggestions-panel" wx:if="{{showSuggestions && !keywords && (recentSearches.length > 0 || hotAddresses.length > 0)}}">
+    <!-- 最近搜索 -->
+    <view class="suggestion-section" wx:if="{{recentSearches.length > 0}}">
+      <view class="section-header">
+        <text class="section-title">最近搜索</text>
+      </view>
+      <view
+        class="suggestion-item"
+        wx:for="{{recentSearches}}"
+        wx:key="index"
+        bindtap="onSelectHistorySearch"
+        data-keyword="{{item}}"
+      >
+        <view class="suggestion-icon">
+          <image src="/assets/icons/history.png" mode="aspectFit"></image>
+        </view>
+        <view class="suggestion-info">
+          <text class="suggestion-name">{{item}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 搜索结果 -->
+  <view class="search-results" wx:if="{{searchResults.length > 0}}">
+    <view
+      class="search-item"
+      wx:for="{{searchResults}}"
+      wx:key="id"
+      bindtap="onSelectSearchResult"
+      data-result="{{item}}"
+    >
+      <view class="item-icon">
+        <image src="/assets/icons/location.png" mode="aspectFit"></image>
+      </view>
+      <view class="item-info">
+        <text class="item-title">{{item.title}}</text>
+        <text class="item-address">{{item.address}}</text>
+      </view>
+      <view class="item-arrow">
+        <image src="/assets/icons/arrow-right.png" mode="aspectFit"></image>
+      </view>
+    </view>
+  </view>
+
+  <!-- 地图 -->
+  <map
+    class="map-container"
+    style="height: {{mapHeight}};"
+    latitude="{{latitude}}"
+    longitude="{{longitude}}"
+    scale="{{scale}}"
+    markers="{{markers}}"
+    polyline="{{polyline}}"
+    show-location
+    bindtap="onMapTap"
+    bindregionchange="onMapMoveEnd"
+  ></map>
+
+  <!-- 定位按钮 -->
+  <view class="locate-btn" bindtap="onLocateCurrent">
+    <image src="/assets/icons/location.png" mode="aspectFit"></image>
+  </view>
+
+  <!-- 底部信息 -->
+  <view class="bottom-bar">
+    <!-- 当前位置信息 -->
+    <view class="location-info" wx:if="{{selectedLocation}}">
+      <view class="info-pin">
+        <image src="/assets/icons/location-marker.png" mode="aspectFit"></image>
+      </view>
+      <view class="info-body">
+        <text class="info-name">{{selectedLocation.name || '当前位置'}}</text>
+        <text class="info-address">{{selectedLocation.address}}</text>
+      </view>
+    </view>
+
+    <!-- 操作按钮 -->
+    <view class="action-bar">
+      <button class="btn-cancel" bindtap="onCancel">取消</button>
+      <button class="btn-confirm" bindtap="onConfirm">确认选择</button>
+    </view>
+  </view>
+</view>

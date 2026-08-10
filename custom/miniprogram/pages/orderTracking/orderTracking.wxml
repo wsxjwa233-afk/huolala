@@ -1,0 +1,176 @@
+<!-- pages/orderTracking/orderTracking.wxml — MD3 订单跟踪页 -->
+<view class="page track-page">
+  <!-- 沉浸式导航栏（透明叠地图上） -->
+  <custom-navbar title="订单跟踪" show-back mode="transparent" text-color="light"></custom-navbar>
+
+  <!-- 匹配中遮罩 -->
+  <view class="matching-overlay" wx:if="{{isMatching}}">
+    <view class="matching-box">
+      <view class="matching-icon">
+        <view class="matching-ring"></view>
+        <image src="/assets/icons/search.png" mode="aspectFit"></image>
+      </view>
+      <view class="matching-title">正在为您匹配司机...</view>
+      <view class="matching-desc">预计2分钟内接单</view>
+      <view class="matching-progress">
+        <view class="bar"></view>
+      </view>
+    </view>
+    <!-- 返回通道：遮罩不阻断用户离开 -->
+    <view class="matching-back" bindtap="onBackFromMatching" hover-class="matching-back-hover">
+      <image src="/assets/icons/back.png" mode="aspectFit"></image>
+      <text>返回</text>
+    </view>
+  </view>
+
+  <!-- 地图区域 -->
+  <view class="track-map">
+    <map
+      id="trackingMap"
+      class="map"
+      latitude="{{latitude}}"
+      longitude="{{longitude}}"
+      scale="{{scale}}"
+      markers="{{markers}}"
+      polyline="{{polyline}}"
+      show-location
+      bindtap="onMapTap"
+      bindregionchange="onMapRegionChange"
+    ></map>
+
+    <!-- 地图上的覆盖元素 -->
+    <view class="map-overlay" wx:if="{{!isMatching}}">
+      <view class="eta-chip" wx:if="{{eta > 0}}">
+        <view class="eta-ico">
+          <image src="/assets/icons/clock.png" mode="aspectFit"></image>
+        </view>
+        <text>预计 {{eta}} 分钟</text>
+      </view>
+      <view class="distance-chip" wx:if="{{distance > 0}}">
+        <text>{{distanceText}}</text>
+      </view>
+    </view>
+
+    <!-- 全屏按钮 -->
+    <view class="fullscreen-btn" bindtap="onViewFullMap">
+      <image src="/assets/icons/expand.png" mode="aspectFit"></image>
+    </view>
+  </view>
+
+  <!-- 状态卡片（MD3 Elevated） -->
+  <view class="status-card">
+    <view class="status-head">
+      <view class="status-pulse"></view>
+      <text class="status-title">{{statusText}}</text>
+    </view>
+
+    <!-- 步骤进度 -->
+    <view class="steps">
+      <view class="step {{stepIndex >= 0 ? 'is-done' : ''}} {{stepIndex === 0 ? 'is-now' : ''}}">
+        <view class="step-icon">
+          <image wx:if="{{stepIndex >= 0}}" src="/assets/icons/check.png" mode="aspectFit"></image>
+          <text wx:else>1</text>
+        </view>
+        <text class="step-label">已支付</text>
+      </view>
+      <view class="step-line {{stepIndex >= 1 ? 'is-done' : ''}}"></view>
+      <view class="step {{stepIndex >= 1 ? 'is-done' : ''}} {{stepIndex === 1 ? 'is-now' : ''}}">
+        <view class="step-icon">
+          <image wx:if="{{stepIndex >= 1}}" src="/assets/icons/check.png" mode="aspectFit"></image>
+          <text wx:else>2</text>
+        </view>
+        <text class="step-label">已接单</text>
+      </view>
+      <view class="step-line {{stepIndex >= 2 ? 'is-done' : ''}}"></view>
+      <view class="step {{stepIndex >= 2 ? 'is-done' : ''}} {{stepIndex === 2 ? 'is-now' : ''}}">
+        <view class="step-icon">
+          <image wx:if="{{stepIndex >= 2}}" src="/assets/icons/check.png" mode="aspectFit"></image>
+          <text wx:else>3</text>
+        </view>
+        <text class="step-label">运输中</text>
+      </view>
+      <view class="step-line {{stepIndex >= 3 ? 'is-done' : ''}}"></view>
+      <view class="step {{stepIndex >= 3 ? 'is-done' : ''}} {{stepIndex === 3 ? 'is-now' : ''}}">
+        <view class="step-icon">
+          <image wx:if="{{stepIndex >= 3}}" src="/assets/icons/check.png" mode="aspectFit"></image>
+          <text wx:else>4</text>
+        </view>
+        <text class="step-label">已完成</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 司机信息（MD3 卡片） -->
+  <view class="driver-card" wx:if="{{driver}}">
+    <view class="driver-main">
+      <view class="avatar">{{driver.avatarText}}</view>
+      <view class="driver-info">
+        <view class="name-row">
+          <text class="name">{{driver.name}}</text>
+          <view class="rating">
+            <text class="star">★</text>
+            <text class="score">{{driver.rating}}</text>
+          </view>
+        </view>
+        <text class="car">{{driver.carPlate}} · {{driver.carType}}</text>
+      </view>
+    </view>
+    <view class="driver-actions">
+      <view class="action-btn" bindtap="onMessageDriver" hover-class="action-hover">
+        <view class="action-ico">
+          <image src="/assets/icons/message.png" mode="aspectFit"></image>
+        </view>
+        <text>消息</text>
+      </view>
+      <view class="action-btn call" bindtap="onCallDriver" hover-class="action-hover">
+        <view class="action-ico call-ico">
+          <image src="/assets/icons/phone-blue.png" mode="aspectFit"></image>
+        </view>
+        <text>致电</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 订单信息 -->
+  <view class="order-card">
+    <view class="order-row">
+      <text class="row-label">订单号</text>
+      <text class="row-value mono">{{orderNo}}</text>
+    </view>
+    <view class="order-row">
+      <view class="row-dot origin"></view>
+      <text class="row-label">装货地址</text>
+      <text class="row-value">{{fromAddress}}</text>
+    </view>
+    <view class="order-row" wx:if="{{toAddress}}">
+      <view class="row-dot dest"></view>
+      <text class="row-label">卸货地址</text>
+      <text class="row-value">{{toAddress}}</text>
+    </view>
+    <view class="order-row">
+      <view class="row-dot svc"></view>
+      <text class="row-label">服务类型</text>
+      <text class="row-value">{{serviceType}}</text>
+    </view>
+  </view>
+
+  <!-- 费用信息 -->
+  <view class="fee-card">
+    <view class="fee-body">
+      <text class="fee-label">{{feeLabel}}</text>
+      <view class="fee-amount-wrap">
+        <text class="fee-rmb">¥</text>
+        <text class="fee-amount">{{totalAmount}}</text>
+      </view>
+    </view>
+    <view class="fee-tag">
+      <view class="fee-tag-dot"></view>
+      <text>{{feeLabel}}</text>
+    </view>
+  </view>
+
+  <!-- 底部按钮 -->
+  <view class="bottom-actions" wx:if="{{showCancel}}">
+    <button class="btn-cancel" bindtap="onCancelOrder">取消订单</button>
+  </view>
+</view>

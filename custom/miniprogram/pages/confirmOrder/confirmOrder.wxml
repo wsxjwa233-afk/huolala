@@ -1,0 +1,253 @@
+<!-- pages/confirmOrder/confirmOrder.wxml — MD3 确认订单页 -->
+<view class="page confirm-page">
+  <!-- 自定义导航栏 -->
+  <custom-navbar title="确认订单" show-back mode="solid"></custom-navbar>
+
+  <scroll-view scroll-y class="confirm-scroll" style="height: 100vh;">
+    <!-- 路线摘要卡 -->
+    <view class="route-card">
+      <view class="route-map">
+        <view class="route-grid"></view>
+        <view class="route-svg">
+          <view class="route-stop start">
+            <view class="stop-dot"></view>
+            <view class="stop-label">{{fromAddress.name || '装货地'}}</view>
+          </view>
+          <view class="route-dash"></view>
+          <view class="route-stop end" wx:if="{{serviceType !== 'porter'}}">
+            <view class="stop-dot"></view>
+            <view class="stop-label">{{toAddress && toAddress.name ? toAddress.name : '卸货地'}}</view>
+          </view>
+        </view>
+        <view class="route-badge" wx:if="{{distance > 0}}">全程约 {{distance}} 公里</view>
+      </view>
+      <view class="route-meta">
+        <view class="route-meta-item">
+          <view class="rm-ico">
+            <image src="/assets/icons/clock.png" mode="widthFix"></image>
+          </view>
+          <view class="rm-body">
+            <text class="rm-k">用车时间</text>
+            <text class="rm-v">{{bookTime}}</text>
+          </view>
+        </view>
+        <view class="route-meta-item">
+          <view class="rm-ico">
+            <image src="/assets/icons/car.png" mode="aspectFit"></image>
+          </view>
+          <view class="rm-body">
+            <text class="rm-k">服务类型</text>
+            <text class="rm-v">{{serviceText}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 货物信息 -->
+    <view class="md-card md-card--elevated block-card">
+      <view class="card-head">
+        <text class="card-title">货物信息</text>
+        <view class="card-action" bindtap="onEditGoods">
+          <image class="card-action-ico" src="/assets/icons/edit.png" mode="aspectFit"></image>
+          <text>编辑</text>
+        </view>
+      </view>
+      <view class="goods-card">
+        <view class="goods-row" bindtap="onEditGoods">
+          <view class="goods-list">
+            <view class="goods-item" wx:for="{{goodsList}}" wx:key="index">
+              <view class="goods-ico">
+                <image src="/assets/icons/package.png" mode="aspectFit"></image>
+              </view>
+              <text class="goods-name">{{item.name}}</text>
+              <text class="goods-qty">×{{item.quantity}}</text>
+            </view>
+            <view class="goods-empty" wx:if="{{!goodsList || goodsList.length === 0}}">
+              点击添加货物信息
+            </view>
+          </view>
+        </view>
+        <view class="remark-row">
+          <text class="remark-label">备注</text>
+          <input
+            class="remark-input"
+            placeholder="如：电梯直达、需小心轻放等"
+            placeholder-class="remark-placeholder"
+            value="{{goodsRemark}}"
+            bindinput="onRemarkInput"
+          />
+        </view>
+      </view>
+    </view>
+
+    <!-- 附加服务 -->
+    <view class="md-card md-card--elevated block-card" wx:if="{{showExtras}}">
+      <view class="card-head">
+        <text class="card-title">附加服务</text>
+        <text class="card-sub">按需勾选</text>
+      </view>
+      <view class="svc-list">
+        <!-- 配送方式（互斥选择） -->
+        <view class="svc-group-label">配送方式</view>
+        <view
+          wx:for="{{deliveryServices}}"
+          wx:key="id"
+          class="svc-check {{item.on ? 'is-on' : ''}}"
+          catchtap="onToggleExtra"
+          data-id="{{item.id}}"
+        >
+          <view class="box">
+            <text wx:if="{{item.on}}">✓</text>
+          </view>
+          <view class="name">
+            <text>{{item.name}}</text>
+            <text class="sub" wx:if="{{item.desc}}">{{item.desc}}</text>
+          </view>
+          <text class="fee" wx:if="{{item.fee > 0}}">¥{{item.fee}}</text>
+        </view>
+
+        <!-- 随车服务 -->
+        <view class="svc-group-label" wx:if="{{onboardServices.length > 0}}">随车服务</view>
+        <view
+          wx:for="{{onboardServices}}"
+          wx:key="id"
+          class="svc-check {{item.on ? 'is-on' : ''}}"
+          catchtap="onToggleExtra"
+          data-id="{{item.id}}"
+        >
+          <view class="box">
+            <text wx:if="{{item.on}}">✓</text>
+          </view>
+          <view class="name">
+            <text>{{item.name}}</text>
+            <text class="sub" wx:if="{{item.desc}}">{{item.desc}}</text>
+          </view>
+          <text class="fee" wx:if="{{item.fee > 0}}">¥{{item.fee}}</text>
+        </view>
+
+        <!-- 搬运服务 -->
+        <view class="svc-group-label" wx:if="{{laborServices.length > 0}}">搬运服务</view>
+        <view
+          wx:for="{{laborServices}}"
+          wx:key="id"
+          class="svc-check {{item.on ? 'is-on' : ''}}"
+          catchtap="onToggleExtra"
+          data-id="{{item.id}}"
+        >
+          <view class="box">
+            <text wx:if="{{item.on}}">✓</text>
+          </view>
+          <view class="name">
+            <text>{{item.name}}</text>
+            <text class="sub" wx:if="{{item.desc}}">{{item.desc}}</text>
+          </view>
+          <text class="fee" wx:if="{{item.fee > 0}}">¥{{item.fee}}</text>
+        </view>
+
+        <!-- 其他服务 -->
+        <view class="svc-group-label" wx:if="{{otherServices.length > 0}}">其他服务</view>
+        <view
+          wx:for="{{otherServices}}"
+          wx:key="id"
+          class="svc-check {{item.on ? 'is-on' : ''}}"
+          catchtap="onToggleExtra"
+          data-id="{{item.id}}"
+        >
+          <view class="box">
+            <text wx:if="{{item.on}}">✓</text>
+          </view>
+          <view class="name">
+            <text>{{item.name}}</text>
+            <text class="sub" wx:if="{{item.desc}}">{{item.desc}}</text>
+          </view>
+          <text class="fee" wx:if="{{item.fee > 0}}">¥{{item.fee}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 优惠券 -->
+    <view class="md-card md-card--elevated block-card">
+      <view class="coupon-row" bindtap="onSelectCoupon">
+        <view class="coupon-left">
+          <view class="coupon-ico">
+            <image src="/assets/icons/coupon.png" mode="aspectFit"></image>
+          </view>
+          <text class="label">优惠券</text>
+        </view>
+        <view class="coupon-right">
+          <text class="coupon-value {{selectedCoupon ? 'is-on' : ''}}">{{couponText}}</text>
+          <image class="arrow" src="/assets/icons/arrow-right.png" mode="aspectFit"></image>
+        </view>
+      </view>
+    </view>
+
+    <!-- 费用明细 -->
+    <view class="md-card md-card--elevated block-card">
+      <view class="card-head">
+        <text class="card-title">费用明细</text>
+      </view>
+      <view class="fee-card">
+        <view class="fee-row">
+          <text class="fee-k">起步价</text>
+          <text class="num">¥{{pricing.start}}</text>
+        </view>
+        <view class="fee-row" wx:if="{{pricing.mile > 0}}">
+          <text class="fee-k">里程费</text>
+          <text class="num">¥{{pricing.mile}}</text>
+        </view>
+        <view class="fee-row" wx:if="{{pricing.extra > 0}}">
+          <text class="fee-k">增值服务</text>
+          <text class="num">¥{{pricing.extra}}</text>
+        </view>
+        <view class="fee-row" wx:if="{{pricing.shareDiscount > 0}}">
+          <text class="fee-k">拼单立减</text>
+          <text class="num discount">-¥{{pricing.shareDiscount}}</text>
+        </view>
+        <view class="fee-row discount" wx:if="{{pricing.coupon > 0}}">
+          <text class="fee-k">优惠券</text>
+          <text class="num">-¥{{pricing.coupon}}</text>
+        </view>
+        <view class="fee-total">
+          <text class="fee-total-label">实付金额</text>
+          <view class="fee-total-amt">
+            <text class="fee-rmb">¥</text>
+            <text class="amt">{{pricing.total}}</text>
+          </view>
+        </view>
+        <view class="fee-rules">
+          <view class="fee-rule-row">· 起步价含 {{includeKm}} 公里，超出按里程计费</view>
+          <view class="fee-rule-row">· 免费等待 {{freeWaitMinutes}} 分钟，超出按 ¥{{waitFeePerMinute}}/分钟计</view>
+          <view class="fee-rule-row">· 高速费、停车费按实际发生额实报实销</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 用户协议 -->
+    <view class="agreement-row" bindtap="onAgreeToggle">
+      <view class="agree-box {{agreed ? 'is-on' : ''}}">
+        <text wx:if="{{agreed}}">✓</text>
+      </view>
+      <view class="agreement-text">
+        我已阅读并同意
+        <text class="agreement-link">《用户服务协议》</text>
+        和
+        <text class="agreement-link">《隐私政策》</text>
+      </view>
+    </view>
+
+    <!-- 安全区占位 -->
+    <view class="confirm-safe-bottom"></view>
+  </scroll-view>
+
+  <!-- 底部支付栏（MD3 Bottom Bar） -->
+  <view class="pay-bar">
+    <view class="pay-info">
+      <text class="pay-label">实付</text>
+      <view class="pay-price-wrap">
+        <text class="pay-rmb">¥</text>
+        <text class="pay-price">{{pricing.total}}</text>
+      </view>
+    </view>
+    <button class="pay-btn" bindtap="onPay">确认支付</button>
+  </view>
+</view>

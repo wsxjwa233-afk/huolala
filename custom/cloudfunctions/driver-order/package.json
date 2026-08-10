@@ -1,0 +1,9 @@
+{
+  "name": "driver-order",
+  "version": "1.0.0",
+  "description": "司机端订单云函数 - 货源大厅、抢单、订单执行",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

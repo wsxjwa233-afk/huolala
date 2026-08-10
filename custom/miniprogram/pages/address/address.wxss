@@ -1,0 +1,190 @@
+/* pages/address/address.wxss — MD3 地址管理 */
+.address-page {
+  min-height: 100vh;
+  background: var(--md-surface);
+  padding-bottom: 180rpx;
+}
+
+.addr-scroll {
+  box-sizing: border-box;
+}
+
+/* ========== 地址列表 ========== */
+.address-list {
+  padding: 24rpx 28rpx 0;
+}
+
+.address-card {
+  background: var(--md-surface-container-lowest);
+  border-radius: var(--radius-lg);
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+  box-shadow: var(--shadow-2);
+  overflow: hidden;
+  position: relative;
+}
+
+.address-card.is-default {
+  border-top: 6rpx solid var(--md-primary);
+}
+
+.card-main {
+  padding-bottom: 20rpx;
+  border-bottom: 1rpx solid var(--md-outline-variant);
+  border-radius: var(--radius-sm);
+  padding: 8rpx;
+}
+
+.card-main-hover {
+  background: var(--md-surface-container);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 14rpx;
+}
+
+.card-header .name {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--md-on-surface);
+  margin-left: 4rpx;
+}
+
+.address-detail {
+  font-size: 26rpx;
+  color: var(--md-on-surface-variant);
+  line-height: 1.5;
+  padding: 0 8rpx;
+}
+
+.address-phone {
+  font-size: 24rpx;
+  color: var(--md-outline);
+  margin-top: 8rpx;
+  padding: 0 8rpx;
+  font-family: var(--font-mono);
+}
+
+/* ========== 操作栏 ========== */
+.card-actions {
+  display: flex;
+  padding-top: 20rpx;
+}
+
+.action-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  height: 72rpx;
+  border-radius: var(--radius-sm);
+  transition: all var(--duration-1) var(--ease-standard);
+}
+
+.action-btn + .action-btn {
+  margin-left: 12rpx;
+}
+
+.action-hover {
+  background: var(--md-surface-container);
+}
+
+.action-icon {
+  width: 30rpx;
+  height: 30rpx;
+  opacity: 0.6;
+}
+
+.action-btn text {
+  font-size: 24rpx;
+  color: var(--md-on-surface-variant);
+  font-weight: 500;
+}
+
+.action-btn.danger text {
+  color: var(--md-error);
+}
+
+.action-btn.danger .action-icon {
+  opacity: 0.8;
+}
+
+.addr-safe-bottom {
+  height: 60rpx;
+}
+
+/* ========== 添加按钮 ========== */
+.add-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  background: var(--md-surface-container-lowest);
+  padding: 24rpx 28rpx calc(24rpx + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -4rpx 24rpx rgba(25, 27, 32, 0.08);
+  display: flex;
+  gap: 20rpx;
+}
+
+.add-btn {
+  flex: 1;
+  height: 96rpx;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, #1A5ECB 0%, #2563EB 100%);
+  color: var(--md-on-primary);
+  font-size: 30rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  box-shadow: var(--shadow-brand);
+}
+
+.add-btn::after {
+  border: none;
+}
+
+.add-btn:active {
+  transform: scale(0.97);
+  filter: brightness(0.9);
+}
+
+.add-icon {
+  width: 34rpx;
+  height: 34rpx;
+  filter: brightness(0) invert(1);
+}
+
+.location-btn {
+  height: 96rpx;
+  padding: 0 36rpx;
+  border-radius: var(--radius-full);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  font-size: 28rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  flex-shrink: 0;
+}
+
+.location-btn::after {
+  border: none;
+}
+
+.location-btn:active {
+  filter: brightness(0.92);
+}
+
+.location-icon {
+  width: 32rpx;
+  height: 32rpx;
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "微信小程序全栈开发"
+  short_description: "Web 原型转小程序 + tabBar 图标生成"
+  default_prompt: "使用 $wechat-miniprogram-fullstack 完成微信小程序全栈开发任务，包含页面转换和 tabBar 图标生成。"

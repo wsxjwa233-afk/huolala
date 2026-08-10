@@ -1,0 +1,52 @@
+<!-- pages/messages/messages.wxml — MD3 消息中心 -->
+<view class="messages-page">
+  <!-- Tab 切换（MD3 Segmented） -->
+  <view class="tabs-wrap">
+    <view class="tabs">
+      <view
+        wx:for="{{tabs}}"
+        wx:key="key"
+        class="tab-item {{currentTab === item.key ? 'active' : ''}}"
+        bindtap="onTabChange"
+        data-key="{{item.key}}"
+      >
+        {{item.text}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 消息列表 -->
+  <scroll-view scroll-y class="msg-list" style="height: calc(100vh - 128rpx);" scroll-top="{{scrollTop}}" bindscroll="onScroll">
+    <!-- 空状态 -->
+    <view class="md-empty" wx:if="{{messageList.length === 0}}">
+      <view class="md-empty-icon">
+        <image src="/assets/icons/message.png" mode="aspectFit"></image>
+      </view>
+      <view class="md-empty-title">暂无消息</view>
+      <view class="md-empty-desc">消息通知将在这里显示</view>
+    </view>
+
+    <!-- 消息项 -->
+    <view
+      wx:for="{{messageList}}"
+      wx:key="id"
+      class="msg-item"
+      bindtap="onMessageTap"
+      data-msg="{{item}}"
+      hover-class="msg-hover"
+    >
+      <view class="msg-avatar avatar-{{item.type}}">{{item.avatarText}}</view>
+      <view class="msg-body">
+        <view class="msg-name">{{item.name}}</view>
+        <view class="msg-preview">{{item.preview}}</view>
+      </view>
+      <view class="msg-meta">
+        <view class="msg-time">{{item.time}}</view>
+        <view class="msg-badge-dot" wx:if="{{item.unread}}"></view>
+      </view>
+    </view>
+
+    <!-- 安全区占位 -->
+    <view class="safe-bottom"></view>
+  </scroll-view>
+</view>

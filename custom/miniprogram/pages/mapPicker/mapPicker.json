@@ -1,0 +1,7 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "选择位置",
+  "usingComponents": {
+    "custom-navbar": "/components/custom-navbar/index"
+  }
+}

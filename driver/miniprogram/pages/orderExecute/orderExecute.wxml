@@ -1,0 +1,149 @@
+<!-- pages/orderExecute/orderExecute.wxml -->
+<view class="driver-page exec-page">
+  <!-- 沉浸式导航栏（叠地图上） -->
+  <custom-navbar title="订单执行" show-back mode="transparent" text-color="light"></custom-navbar>
+
+  <!-- 地图区 -->
+  <view class="exec-map">
+    <view class="map-roads"></view>
+    <!-- 模拟地图 SVG（小程序不支持，用 CSS 背景代替） -->
+    <view class="map-svg-placeholder">
+      <view class="road-h1"></view>
+      <view class="road-h2"></view>
+      <view class="road-v1"></view>
+      <view class="road-v2"></view>
+      <!-- 路线 -->
+      <view class="route-path"></view>
+      <!-- 起点 -->
+      <view class="pin-origin">
+        <view class="pin-circle origin"></view>
+        <text class="pin-label">起</text>
+      </view>
+      <!-- 终点 -->
+      <view class="pin-dest">
+        <view class="pin-circle dest"></view>
+        <text class="pin-label">终</text>
+      </view>
+      <!-- 司机位置 -->
+      <view class="driver-pin" style="left: {{driverPinLeft}}%; top: {{driverPinTop}}%;">
+        <view class="pin-pulse"></view>
+        <view class="pin-inner"></view>
+      </view>
+    </view>
+  </view>
+
+  <scroll-view scroll-y class="page-scroll exec-content">
+    <!-- 状态标题 -->
+    <view class="card exec-status">
+      <text class="exec-title">{{execTitle}}</text>
+
+      <!-- 步骤条 -->
+      <view class="steps">
+        <view wx:for="{{steps}}" wx:key="index" class="step {{item.state}}">
+          <view class="step-dot"></view>
+          <text class="step-label">{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 打卡点 -->
+    <view class="card checkpoints" wx:if="{{order}}">
+      <!-- 取消订单 -->
+      <view class="cancel-order-row" wx:if="{{execStep < 1}}">
+        <button class="btn-cancel-order" bindtap="onCancelOrder">取消订单</button>
+      </view>
+
+      <!-- 导航 -->
+      <view class="checkpoint">
+        <view class="cp-label">
+          <text class="cp-title">导航前往</text>
+          <text class="cp-sub">{{order.fromAddress.name || order.fromAddress}}</text>
+        </view>
+        <button class="check-btn {{execStep >= 0 ? 'is-done' : ''}}" bindtap="onNav">
+          {{execStep > 0 ? '已完成' : '导航'}}
+        </button>
+      </view>
+
+      <!-- 确认到达 -->
+      <view class="checkpoint">
+        <view class="cp-label">
+          <text class="cp-title">确认到达</text>
+          <text class="cp-sub">联系货主装货</text>
+        </view>
+        <button
+          class="check-btn {{execStep >= 1 ? 'is-done' : ''}} {{execStep < 0 ? 'is-waiting' : ''}}"
+          bindtap="onArrive"
+          disabled="{{execStep < 0}}"
+        >
+          {{execStep === 1 ? '确认到达' : execStep > 1 ? '已完成' : '等待中'}}
+        </button>
+      </view>
+
+      <!-- 开始运输 -->
+      <view class="checkpoint">
+        <view class="cp-label">
+          <text class="cp-title">开始运输</text>
+          <text class="cp-sub">货物装车完毕</text>
+        </view>
+        <button
+          class="check-btn {{execStep >= 2 ? 'is-done' : ''}} {{execStep < 1 ? 'is-waiting' : ''}}"
+          bindtap="onStartTransport"
+          disabled="{{execStep < 1}}"
+        >
+          {{execStep === 2 ? '开始运输' : execStep > 2 ? '已完成' : '等待到达'}}
+        </button>
+      </view>
+
+      <!-- 确认完成 -->
+      <view class="checkpoint">
+        <view class="cp-label">
+          <text class="cp-title">确认完成</text>
+          <text class="cp-sub">卸货完成，订单结束</text>
+        </view>
+        <button
+          class="check-btn {{execStep >= 3 ? 'is-done' : ''}} {{execStep < 2 ? 'is-waiting' : ''}}"
+          bindtap="onComplete"
+          disabled="{{execStep < 2}}"
+        >
+          {{execStep === 3 ? '确认完成' : execStep > 3 ? '已完成' : '等待运输'}}
+        </button>
+      </view>
+    </view>
+
+    <!-- 货主信息 -->
+    <view class="card shipper-card" wx:if="{{shipperPhone || shipperName}}">
+      <view class="shipper-row">
+        <view class="avatar-wrap blue">{{shipperInitial}}</view>
+        <view class="shipper-info">
+          <text class="shipper-name">{{shipperName}}</text>
+          <text class="shipper-phone">货主 · {{shipperPhone}}</text>
+        </view>
+        <button class="btn-outline call-btn" bindtap="onCall">
+          <image src="/assets/icons/phone-blue.png" class="call-icon" mode="aspectFit" />
+          拨打电话
+        </button>
+        <button class="btn-outline call-btn" bindtap="onChat" style="margin-left: 12rpx;">
+          <image src="/assets/icons/message.png" class="call-icon" mode="aspectFit" />
+          发消息
+        </button>
+      </view>
+    </view>
+
+    <!-- 订单信息 -->
+    <view class="card order-info" wx:if="{{order}}">
+      <text class="order-meta num">#{{order.orderNo}} · {{order.vehicleName}} · {{order.distanceText}} · ¥{{order.estimatedIncome}}</text>
+    </view>
+
+    <!-- 空状态 -->
+    <view wx:if="{{!order}}" class="empty-wrap">
+      <view class="empty-icon-wrap">
+        <image src="/assets/icons/van.png" class="empty-img" mode="aspectFit" />
+      </view>
+      <text class="empty-title">暂无执行中订单</text>
+      <text class="empty-desc">去货源大厅抢单吧</text>
+      <button class="btn-outline" style="width: 320rpx; margin-top: 32rpx;" bindtap="goToPool">去抢单</button>
+    </view>
+
+    <view class="safe-bottom"></view>
+  </scroll-view>
+</view>

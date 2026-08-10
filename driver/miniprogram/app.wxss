@@ -1,0 +1,159 @@
+/* app.wxss - 货拉拉司机端全局样式（兼容层）*/
+
+@import './pages/shared/driver.wxss';
+
+/* 全局颜色变量（兼容旧代码）*/
+page {
+  --brand-color: #FF6600;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  --brand-dark: #E55A00;
+  --success-color: #07C160;
+  --warning-color: #FA8C16;
+  --danger-color: #FA5151;
+  --info-color: #1890FF;
+  --text-primary: #333333;
+  --text-secondary: #666666;
+  --text-placeholder: #999999;
+  --text-disabled: #CCCCCC;
+  --bg-page: #F9FAFB;
+  --bg-card: #FFFFFF;
+  --bg-disabled: #EEEEEE;
+  --border-color: #E5E5E5;
+  --divider-color: #F0F0F0;
+  --shadow-light: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+  --shadow-medium: 0 4rpx 16rpx rgba(0, 0, 0, 0.1);
+  font-size: 28rpx;
+  color: var(--text-primary);
+  background: var(--bg-page);
+}
+
+/* 重置按钮样式 */
+button {
+  background: initial;
+  padding: 0;
+  margin: 0;
+  line-height: inherit;
+}
+
+button::after {
+  border: none;
+}
+
+/* 容器 */
+.container {
+  min-height: 100vh;
+  background: var(--bg-page);
+}
+
+/* 安全区域底部填充 */
+.safe-bottom {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 120rpx);
+}
+
+/* Flex 布局 */
+.flex { display: flex; }
+.flex-col { display: flex; flex-direction: column; }
+.flex-center { display: flex; align-items: center; justify-content: center; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; }
+.flex-1 { flex: 1; }
+
+/* 文字 */
+.text-primary { color: var(--text-primary); }
+.text-secondary { color: var(--text-secondary); }
+.text-placeholder { color: var(--text-placeholder); }
+.text-brand { color: var(--brand-color); }
+.text-success { color: var(--success-color); }
+.text-danger { color: var(--danger-color); }
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+.text-bold { font-weight: 600; }
+.text-lg { font-size: 36rpx; }
+.text-xl { font-size: 44rpx; }
+.text-sm { font-size: 24rpx; }
+
+/* 间距 */
+.mt-16 { margin-top: 16rpx; }
+.mt-24 { margin-top: 24rpx; }
+.mt-32 { margin-top: 32rpx; }
+.mb-16 { margin-bottom: 16rpx; }
+.mb-24 { margin-bottom: 24rpx; }
+.mb-32 { margin-bottom: 32rpx; }
+.ml-16 { margin-left: 16rpx; }
+.mr-16 { margin-right: 16rpx; }
+.p-24 { padding: 24rpx; }
+.px-24 { padding-left: 24rpx; padding-right: 24rpx; }
+.py-24 { padding-top: 24rpx; padding-bottom: 24rpx; }
+
+/* 按钮（通用，不覆盖 driver.wxss 的 .btn-primary 等）*/
+.btn {
+  height: 88rpx;
+  border-radius: 44rpx;
+  font-size: 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #FF6600, #FF8533);
+  color: #FFFFFF;
+}
+
+.btn-primary:active {
+  opacity: 0.9;
+}
+
+.btn-secondary {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 2rpx solid var(--border-color);
+}
+
+.btn-danger {
+  background: var(--danger-color);
+  color: #FFFFFF;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-sm {
+  height: 64rpx;
+  border-radius: 32rpx;
+  font-size: 28rpx;
+}
+
+/* 输入框 */
+.input {
+  height: 88rpx;
+  background: var(--bg-page);
+  border-radius: 16rpx;
+  padding: 0 24rpx;
+  font-size: 28rpx;
+}
+
+.input-border {
+  border: 2rpx solid var(--border-color);
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 0;
+}
+
+.empty-state image {
+  width: 200rpx;
+  height: 200rpx;
+  margin-bottom: 32rpx;
+}
+
+.empty-state text {
+  color: var(--text-placeholder);
+  font-size: 28rpx;
+}

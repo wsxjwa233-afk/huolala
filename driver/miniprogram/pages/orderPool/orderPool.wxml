@@ -1,0 +1,95 @@
+<!-- pages/orderPool/orderPool.wxml -->
+<view class="driver-page">
+  <!-- 沉浸式导航栏（渐变模式） -->
+  <custom-navbar title="货源大厅" show-back="{{false}}" mode="gradient" text-color="light"></custom-navbar>
+
+  <!-- 顶部筛选栏 -->
+  <view class="pool-header">
+    <view class="pool-title">货源大厅</view>
+    <!-- 车型匹配提示 -->
+    <view class="pool-tip" wx:if="{{vehicleTypeName}}">
+      <text class="pool-tip-ico">✓</text>
+      <text>已按车型「{{vehicleTypeName}}」匹配货源</text>
+    </view>
+    <view class="pool-tip pool-tip--prompt" wx:else bindtap="goToVehicle">
+      <text class="pool-tip-ico">!</text>
+      <text>未设置车型，货源未按车型匹配 · 去设置</text>
+    </view>
+    <view class="filter-wrap">
+      <view
+        wx:for="{{filters}}"
+        wx:key="id"
+        class="flt-chip {{currentFilter === item.id ? 'is-on' : ''}}"
+        bindtap="onFilter"
+        data-filter="{{item.id}}"
+      >{{item.label}}</view>
+    </view>
+  </view>
+
+  <!-- 订单列表 -->
+  <scroll-view scroll-y class="pool-list" bindscrolltolower="loadMore">
+    <!-- 骨架屏（加载中） -->
+    <block wx:if="{{loading}}">
+      <view class="skel-card"><view class="skel skel-line mid"></view><view class="skel skel-line"></view><view class="skel skel-line short"></view></view>
+      <view class="skel-card"><view class="skel skel-line mid"></view><view class="skel skel-line"></view><view class="skel skel-line short"></view></view>
+      <view class="skel-card"><view class="skel skel-line mid"></view><view class="skel skel-line"></view><view class="skel skel-line short"></view></view>
+    </block>
+
+    <!-- 订单卡片（玻璃拟态，焦点：价格） -->
+    <view
+      wx:for="{{orderList}}"
+      wx:key="_id"
+      class="pool-item {{item.isNew ? 'is-new' : ''}}"
+      bindtap="onTapOrder"
+      data-order="{{item}}"
+    >
+      <view class="pi-top">
+        <text class="pi-id">#{{item.orderNo}} · {{item.createTimeText}}</text>
+        <view class="pi-tags">
+          <text wx:if="{{item.tags.includes('grab')}}" class="tag-chip tag-grab">加急</text>
+          <text wx:if="{{item.tags.includes('move')}}" class="tag-chip tag-move">搬家</text>
+          <text wx:if="{{item.isReserved}}" class="tag-chip tag-reserve">预约</text>
+        </view>
+      </view>
+
+      <view class="pi-route">
+        <view class="route-node">
+          <view class="node-dot from"></view>
+          <text class="route-addr">{{item.fromAddress.name}}</text>
+        </view>
+        <view class="route-link">
+          <view class="link-line"></view>
+          <image src="/assets/icons/arrow-down.png" class="link-arrow" mode="aspectFit"></image>
+        </view>
+        <view class="route-node">
+          <view class="node-dot to"></view>
+          <text class="route-addr">{{item.toAddress.name}}</text>
+        </view>
+      </view>
+
+      <view class="pi-bottom">
+        <view class="pi-price-wrap">
+          <text class="pi-rmb">¥</text>
+          <text class="pi-price num">{{item.estimatedIncome}}</text>
+        </view>
+        <view class="pi-right">
+          <text class="pi-meta">{{item.distanceText}} · {{item.vehicleName || item.vehicle}}</text>
+          <view class="pi-cta {{item.isReserved ? 'reserve' : 'grab'}}">
+            {{item.isReserved ? '预约抢单' : '立即抢单'}}
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view wx:if="{{!loading && orderList.length === 0}}" class="empty-wrap">
+      <view class="empty-icon-wrap">
+        <image src="/assets/icons/van.png" class="empty-img" mode="aspectFit" />
+      </view>
+      <text class="empty-title">暂无货源</text>
+      <text class="empty-desc">暂无符合条件的订单，稍后再来看看</text>
+    </view>
+
+    <view class="safe-bottom"></view>
+  </scroll-view>
+</view>

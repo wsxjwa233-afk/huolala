@@ -1,0 +1,108 @@
+/* pages/messages/messages.wxss — MD3 司机消息 */
+.driver-page {
+  min-height: 100vh;
+  background: var(--md-surface);
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+.msg-list {
+  flex: 1;
+  padding: 24rpx 28rpx;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+/* ========== 消息项 ========== */
+.msg-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 20rpx;
+  padding: 26rpx 24rpx;
+  background: var(--md-surface-container-lowest);
+  border-radius: var(--radius-lg);
+  margin-bottom: 16rpx;
+  box-shadow: var(--shadow-1);
+  transition: all var(--duration-2) var(--ease-emphasized);
+  position: relative;
+}
+
+.msg-item:active {
+  background: var(--md-primary-container);
+}
+
+/* 未读：左侧品牌色竖线 */
+.msg-item.is-unread::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 28rpx;
+  bottom: 28rpx;
+  width: 6rpx;
+  background: var(--md-primary);
+  border-radius: 0 var(--radius-full) var(--radius-full) 0;
+}
+
+.msg-item.is-unread {
+  background: var(--md-primary-container);
+}
+
+.msg-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.msg-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 8rpx;
+}
+
+.msg-sender {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--md-on-surface);
+}
+
+.msg-preview {
+  display: block;
+  font-size: 25rpx;
+  color: var(--md-on-surface-variant);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.4;
+}
+
+.msg-meta {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10rpx;
+}
+
+.msg-time {
+  font-size: 22rpx;
+  color: var(--md-on-surface-variant);
+  font-family: var(--font-mono);
+}
+
+.msg-badge {
+  min-width: 36rpx;
+  height: 36rpx;
+  padding: 0 10rpx;
+}
+
+.empty-img {
+  width: 88rpx;
+  height: 88rpx;
+  opacity: 0.45;
+}
+
+/* ========== 安全区 ========== */
+.safe-bottom {
+  height: calc(156rpx + env(safe-area-inset-bottom));
+}
